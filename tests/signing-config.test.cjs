@@ -22,3 +22,11 @@ test('Azure config delegates to restricted endpoint and omits service principal 
  assert.throws(()=>signingConfig({...env,FILE_MANAGER_AZURE_ENDPOINT:'https://codesigning.azure.net.evil.example'}));
  assert.throws(()=>signingConfig({...env,AZURE_CLIENT_SECRET:''}));
 });
+
+test('Paker Manager is the only update channel, with no second Electron update feed',()=>{
+ const pkg=require('../package.json');
+ assert.equal(pkg.build.publish,null);
+ assert.notEqual(pkg.build.win.verifyUpdateCodeSignature,false);
+ assert.equal(pkg.dependencies?.['electron-updater'],undefined);
+ assert.equal(pkg.devDependencies?.['electron-updater'],undefined);
+});

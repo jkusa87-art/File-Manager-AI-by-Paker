@@ -13,6 +13,7 @@
     "electron-builder": "27.0.0-alpha.18"
   },
   "build": {
+    "publish": null,
     "appId": "io.github.jkusa87art.filemanager",
     "productName": "File Manager AI by Paker",
     "win": {

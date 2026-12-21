@@ -2,6 +2,8 @@
 
 Podpisywanie w repozytorium [File-Manager-AI-by-Paker](https://github.com/jkusa87-art/File-Manager-AI-by-Paker) uruchamia się ręcznie w [Actions](https://github.com/jkusa87-art/File-Manager-AI-by-Paker/actions/workflows/test-build.yml) na gałęzi main. Domyślny wybór tests przeprowadza wyłącznie testy. Opcje windows, android i both dodatkowo przygotowują podpisane artefakty po poprawnym przejściu kompletu testów. Nie ma automatycznej publikacji. Ogranicz oba środowiska do gałęzi main i wymagaj zatwierdzenia przez wydawcę przed udostępnieniem kluczy. Nie przechowuj kluczy w repozytorium lub w czacie.
 
+Aktualizacje pochodzą z katalogu Menedżera Paker. Aplikacja nie używa electron-updater. W konfiguracji budowania `publish` ma wartość `null`, aby narzędzia nie wybierały dodatkowego kanału na podstawie adresu repozytorium. Testy sprawdzają brak drugiego kanału, integralność pakietów i podpisy kandydatów.
+
 ## Windows: environment file-manager-windows-signing
 - Variables: FILE_MANAGER_SIGNING_ENABLED=true, FILE_MANAGER_WINDOWS_PROVIDER=pfx albo azure, FILE_MANAGER_WINDOWS_PUBLISHER_SUBJECT (dokładne Subject z certyfikatu).
 - PFX: secrets WIN_CSC_LINK (base64 chronionego PFX), WIN_CSC_KEY_PASSWORD. PFX musi nadawać się do zaufanego podpisywania kodu; samo posiadanie PFX nie oznacza zaufania.
