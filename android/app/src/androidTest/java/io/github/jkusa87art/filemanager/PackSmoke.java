@@ -57,6 +57,7 @@ public final class PackSmoke extends Instrumentation {
    runOnMainSync(()->web=(WebView)((ViewGroup)activity.findViewById(android.R.id.content)).getChildAt(0));
    expect("document.readyState==='complete' && typeof window.pakerBack==='function' && !!document.getElementById('packOpen').textContent");
    initialLoad=false;
+   expect("document.querySelectorAll('.logo img').length===2 && Array.from(document.querySelectorAll('.logo img')).every(im=>im.complete && im.naturalWidth===256)");
    expect("document.getElementById('taskLearning').getAttribute('aria-pressed')==='false'");
    click("ai");click("packOpen");
    expect("document.getElementById('packDialog').open && document.getElementById('packSave').disabled");

@@ -17,7 +17,8 @@
     "appId": "io.github.jkusa87art.filemanager",
     "productName": "File Manager AI by Paker",
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "art/paker.ico"
     },
     "nsis": {
       "artifactName": "File-Manager-AI-Windows.exe",

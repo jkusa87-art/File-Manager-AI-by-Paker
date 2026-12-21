@@ -40,6 +40,7 @@ jobs:
           "$NODE_PATH/.bin/playwright" install --with-deps chromium
           export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
           node tests/intelligence-ui-smoke.cjs
+          node tests/layout.cjs
           node tests/ui-smoke.cjs
   baseline:
     name: Rebuild Windows upgrade baseline from pinned alpha.2 source

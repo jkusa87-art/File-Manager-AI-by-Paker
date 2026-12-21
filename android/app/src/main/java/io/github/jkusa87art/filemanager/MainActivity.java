@@ -35,7 +35,8 @@ public class MainActivity extends Activity {
    @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){return true;}
    @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){
     String u=r.getUrl().toString();
-    if(u.equals(HOME)||u.equals("file:///android_asset/catalog.js")||u.equals("file:///android_asset/core.js")||u.equals("file:///android_asset/app.js")||u.equals("file:///android_asset/style.css"))return null;
+    if(u.equals(HOME)||u.equals("file:///android_asset/catalog.js")||u.equals("file:///android_asset/core.js")||u.equals("file:///android_asset/app.js")||u.equals("file:///android_asset/style.css")
+      ||u.equals("file:///android_asset/paker.png")||u.equals("file:///android_asset/paker-anim.webp"))return null;
     return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
    }
   });

@@ -18,6 +18,13 @@ try {
   });
   await page.addInitScript(({mobile})=>{if(mobile)window.AndroidFiles={request(id,method,json){window.nativeRequest(method,JSON.parse(json)).then(v=>window.fileReply(id,true,v),()=>window.fileReply(id,false,null));}};else window.desktopFiles={request:(method,...args)=>window.nativeRequest(method,args)};},{mobile});
   await page.goto(pathToFileURL(path.resolve(__dirname,'../shared/index.html')).href);
+  await page.waitForFunction(()=>[...document.querySelectorAll('.logo img')].every(im=>im.complete&&im.naturalWidth===256));
+  await page.locator('.logo').hover();
+  assert.equal(await page.locator('.logo img:last-child').isVisible(),true);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  assert.equal(await page.locator('.logo img:last-child').isVisible(),false);
+  assert.equal(await page.locator('.logo img:first-child').isVisible(),true);
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await page.locator('#pick').click();await page.getByText('private-report.pdf',{exact:true}).click();
   await page.locator('#taskRecommend').click();await page.locator('#cancel').click();
   assert.equal(await page.locator('#assistant').isHidden(),true);
