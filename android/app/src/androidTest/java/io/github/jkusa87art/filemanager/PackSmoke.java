@@ -1,5 +1,6 @@
 package io.github.jkusa87art.filemanager;
 
+import android.accessibilityservice.AccessibilityServiceInfo;
 import android.app.Activity;
 import android.app.Instrumentation;
 import android.app.UiAutomation;
@@ -8,6 +9,7 @@ import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityWindowInfo;
 import android.webkit.WebView;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -34,20 +36,46 @@ public final class PackSmoke extends Instrumentation {
   throw new AssertionError("Missing state: "+expression+" / "+js("document.body.innerText.slice(0,320)"));
  }
  private void click(String id)throws Exception{js("document.getElementById('"+id+"').click()");}
- private void saveDocument() {
+ // The keyboard may be the active window. Only operate on the system document
+ // picker, in this disposable instrumentation test, with our own fixture name.
+ private static boolean picker(AccessibilityNodeInfo root){
+  if(root==null)return false;
+  String pkg=String.valueOf(root.getPackageName());
+  return "com.android.documentsui".equals(pkg)||"com.google.android.documentsui".equals(pkg);
+ }
+ private static boolean saveButton(AccessibilityNodeInfo node){
+  if(node==null)return false;
+  if(node.isVisibleToUser()&&node.isEnabled()&&node.isClickable()
+    &&"Save".equalsIgnoreCase(String.valueOf(node.getText()))
+    &&node.performAction(AccessibilityNodeInfo.ACTION_CLICK))return true;
+  for(int n=0;n<node.getChildCount();n++)if(saveButton(node.getChild(n)))return true;
+  return false;
+ }
+ private void saveDocument()throws Exception{
   UiAutomation ui=getUiAutomation();
-  long until=SystemClock.uptimeMillis()+30000;
-  while(SystemClock.uptimeMillis()<until){
-   AccessibilityNodeInfo root=ui.getRootInActiveWindow();
-   if(root!=null && String.valueOf(root.getPackageName()).endsWith(".documentsui")){
-    for(AccessibilityNodeInfo button:root.findAccessibilityNodeInfosByText("Save")){
-     if(button.isEnabled()&&button.isClickable()&&"Save".equalsIgnoreCase(String.valueOf(button.getText()))
-       &&button.performAction(AccessibilityNodeInfo.ACTION_CLICK))return;
+  AccessibilityServiceInfo info=ui.getServiceInfo();
+  int original=info.flags;
+  boolean sawPicker=false,sawName=false;
+  try{
+   info.flags|=AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS;
+   ui.setServiceInfo(info);
+   long until=SystemClock.uptimeMillis()+45000;
+   while(SystemClock.uptimeMillis()<until){
+    for(AccessibilityWindowInfo window:ui.getWindows()){
+     if(window.getType()!=AccessibilityWindowInfo.TYPE_APPLICATION)continue;
+     AccessibilityNodeInfo root=window.getRoot();
+     if(!picker(root))continue;
+     sawPicker=true;
+     if(root.findAccessibilityNodeInfosByText("Paker.pakerpack").isEmpty())continue;
+     sawName=true;
+     if(saveButton(root))return;
     }
+    SystemClock.sleep(350);
    }
-   SystemClock.sleep(350);
-  }
-  throw new AssertionError("System save button missing");
+   throw new AssertionError("System save button missing; DocumentsUI="+sawPicker+
+     ", expected filename="+sawName+", pending confirmation="+js("document.getElementById('actionDialog').open")+
+     ", status="+js("document.getElementById('packStatus').textContent"));
+  }finally{info.flags=original;ui.setServiceInfo(info);}
  }
  @Override public void onStart(){
   Bundle out=new Bundle();
@@ -66,6 +94,7 @@ public final class PackSmoke extends Instrumentation {
    expect("!!document.querySelector('#packList input[value=office]') && !document.querySelector('#packList input[value=partition-tools]')");
    js("document.querySelector('#packList input[value=office]').click()");
    click("packSave");expect("document.getElementById('actionDialog').open");click("approve");
+   expect("!document.getElementById('actionDialog').open && document.getElementById('actionDialog').returnValue==='ok'");
    saveDocument();
    expect("document.getElementById('packStatus').textContent==='Pack saved.'");
    expect("!JSON.stringify(localStorage).includes('office')");
