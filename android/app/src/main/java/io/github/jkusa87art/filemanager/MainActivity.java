@@ -134,7 +134,7 @@ public class MainActivity extends Activity {
  private String packRequest;
  private byte[] pendingPack;
  private static final Set<String> PACK_APPS=Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-  "pdf-reader", "pdf-editor", "office", "print-to-pdf", "photo", "paker", "hardcheck", "battery-info", "wifi-scanner", "backup", "phone-backup", "recorder", "video", "radio"
+  "pdf-reader", "pdf-editor", "office", "print-to-pdf", "photo", "paker", "hardcheck", "battery-info", "wifi-scanner", "backup", "phone-backup", "recorder", "video", "radio", "monitor", "speedtest", "iptv"
  )));
  // Rebuild the exact wire format from known catalogue IDs. No supplied file names or URLs.
  private static byte[] validatePack(String args)throws Exception{

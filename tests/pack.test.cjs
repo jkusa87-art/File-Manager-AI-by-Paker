@@ -73,3 +73,23 @@ test('Android pack export requests local storage, handles duplicate names and pr
  const manifest=await fs.readFile(path.join(root,'AndroidManifest.xml'),'utf8');
  assert.match(manifest,/configChanges="[^"]*orientation\|screenSize/);
 });
+
+test('offline catalog only exposes reviewed recommendation fields and platform-supported handlers',()=>{
+ const {compileCatalog}=require('../scripts/catalog.cjs');
+ assert.throws(()=>compileCatalog(Buffer.from('{"apps":[]}')),/checksum/);
+ for(const row of catalog)assert.deepEqual(Object.keys(row).sort(),['android','capability','id','names','windows']);
+ for(const platform of ['windows','android']){
+  const service=C.catalogFor(platform,'service').map(a=>a.id);
+  assert.ok(service.includes('monitor')&&service.includes('speedtest'));
+  assert.ok(C.catalogFor(platform,'media').some(a=>a.id==='iptv'));
+  assert.deepEqual(C.taskChoices(C.fileCapability('M3U'),platform),{direct:['iptv'],related:[]});
+  assert.equal(C.fileCapability('list.m3u'),null);
+  assert.equal(C.fileCapability('mp4'),null);
+  const prefs=C.createTaskPreferences(platform);
+  prefs.setEnabled(true);
+  for(let n=0;n<2;n++)prefs.record(C.fileCapability('m3u'));
+  assert.deepEqual(prefs.hints(),[{capability:'video-stream',requests:2,apps:['iptv']}]);
+  prefs.setEnabled(false);
+  assert.deepEqual(prefs.hints(),[]);
+ }
+});

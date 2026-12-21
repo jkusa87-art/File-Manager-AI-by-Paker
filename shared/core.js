@@ -126,6 +126,7 @@ function decodePreview(name,result){
 // never send paths, filenames, content, identifiers, or history to this adapter.
 const fileTypes=Object.freeze({
  pdf:'pdf-read',doc:'documents',docx:'documents',odt:'documents',xls:'documents',xlsx:'documents',ods:'documents',ppt:'documents',pptx:'documents',odp:'documents',
+ m3u:'video-stream',
  zip:'archive','7z':'archive',rar:'archive',tar:'archive',gz:'archive',
  jpg:'photo-edit',jpeg:'photo-edit',png:'photo-edit',webp:'photo-edit',heic:'photo-edit'
 });
@@ -153,7 +154,10 @@ function taskChoices(capability,platform){
  if(typeof capability!=='string'||!Object.values(fileTypes).includes(capability))return {direct:[],related:[]};
  const related=capability==='pdf-read'?'pdf-edit':capability==='documents'?'pdf-print':null;
  const rows=catalogFor(platform);
- return {direct:rows.filter(a=>a.capability===capability).map(a=>a.id),
+ // The published IPTV app accepts M3U playlists. A streaming player for a
+ // different service is not a file handler just because it has the same category.
+ const matches=a=>a.capability===capability&&(capability!=='video-stream'||a.id==='iptv');
+ return {direct:rows.filter(matches).map(a=>a.id),
          related:rows.filter(a=>a.capability===related).map(a=>a.id)};
 }
 function taskRecommendations(capability,platform='windows'){

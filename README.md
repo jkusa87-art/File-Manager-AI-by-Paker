@@ -70,4 +70,8 @@ Otwórz asystenta lub wybierz plik i potwierdź „Propozycje aplikacji”. Wybi
 
 W Menedżerze Paker z funkcją Smart Migration otwórz import zestawu i sprawdź dostępne pozycje. Zestaw nie jest instalatorem. Wersja Android Menedżera wymaga osobnego wdrożenia funkcji przeglądu zestawów. Sam Menedżer plików nie uruchamia programów, nie instaluje APK i nie przegląda procesów.
 
-Katalog offline pochodzi z wersji 6874a94 strony PakerSoft. Dostępność i zgodność rozstrzyga docelowy Menedżer na podstawie bieżącego katalogu. Zestawy testowe można sprawdzić w środowisku Linux z Node i .NET 8 poleceniem `bash tests/sdk/check.sh`. Test pobiera SDK i katalog o przypiętych sumach SHA-256. Aplikacja nie pobiera tych danych z sieci w czasie pracy.
+Katalog offline zawiera 23 aplikacje z 14 wersjami językowymi z rewizji 311ed22 strony PakerSoft. Grupa serwisowa zawiera Monitor i Speedtest. Dla listy M3U program wskazuje IPTV, które obsługuje import takich list. Nie odczytuje listy kanałów ani adresów transmisji. Dostępność i zgodność rozstrzyga docelowy Menedżer na podstawie bieżącego katalogu. Zestawy testowe można sprawdzić w środowisku Linux z Node i .NET 8 poleceniem `bash tests/sdk/check.sh`. Test pobiera SDK i katalog o przypiętych sumach SHA-256. Aplikacja nie pobiera tych danych z sieci w czasie pracy.
+
+### Odświeżanie katalogu offline
+
+Wskaż zweryfikowaną rewizję i sumę SHA-256 pliku apps.json w scripts/catalog-source.json. Wykonaj `node scripts/catalog.cjs --write /ścieżka/do/apps.json` i `bash tests/sdk/check.sh`. Generator kopiuje wyłącznie nazwy, identyfikatory, zastosowania i obsługiwane platformy. Testy porównują dane z przypiętym katalogiem, a następnie sprawdzają zgodność z SDK. Zmiana listy obsługiwanych aplikacji wymaga przeglądu w scripts/catalog.cjs. Aktualne wersje instalatorów pozostają w dynamicznym katalogu Menedżera Paker.

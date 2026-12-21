@@ -12,8 +12,11 @@ fetch() {
 }
 fetch "https://github.com/jkusa87-art/Paker-Menedzer/releases/download/v1.3.12-preview.1/$pkg" \
       "$tmp/feed/$pkg" 60ca9032290996a49068d1d7673a30ac0c421046ac98dc0393c27d0bd6905f93
-fetch https://raw.githubusercontent.com/jkusa87-art/jkusa87-art.github.io/6874a94bd13dd5f0805c769ab0403072627feb55/apps.json \
-      "$tmp/catalog.json" 4b18d4d246e79dc62aa279869f17a6f8b4e44257247ff7e03e6917c3d03092c3
+commit="$(node -p "require('./scripts/catalog-source.json').commit")"
+digest="$(node -p "require('./scripts/catalog-source.json').sha256")"
+[[ "$commit" =~ ^[0-9a-f]{40}$ && "$digest" =~ ^[0-9a-f]{64}$ ]]
+fetch "https://raw.githubusercontent.com/jkusa87-art/jkusa87-art.github.io/$commit/apps.json" "$tmp/catalog.json" "$digest"
+node scripts/catalog.cjs --check "$tmp/catalog.json"
 node tests/export-contract.cjs > "$tmp/contract.json"
 cp tests/sdk/SdkInterop.csproj tests/sdk/Program.cs "$tmp/"
 cd "$tmp"
