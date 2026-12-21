@@ -1,0 +1,14 @@
+node_modules/
+dist/
+android/.gradle/
+android/app/build/
+*.jks
+*.keystore
+*.pfx
+local.properties
+artifacts/
+*.p12
+*.pem
+*.key
+.env
+.env.*

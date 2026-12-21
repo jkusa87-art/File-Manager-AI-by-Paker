@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+android {
+ namespace 'io.github.jkusa87art.filemanager'
+ compileSdk 35
+ defaultConfig {
+  applicationId 'io.github.jkusa87art.filemanager'
+  minSdk 26
+  testInstrumentationRunner 'io.github.jkusa87art.filemanager.PackSmoke'
+  targetSdk 35
+  versionCode 13
+  versionName '0.9.0-rc.2'
+ }
+ sourceSets { main { assets.srcDirs = ['../../shared'] } }
+}
