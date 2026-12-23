@@ -7,7 +7,7 @@
   <a href="https://github.com/jkusa87-art/File-Manager-AI-by-Paker/releases/latest"><img src="https://img.shields.io/github/v/release/jkusa87-art/File-Manager-AI-by-Paker?label=pobierz&style=for-the-badge&color=f08a24" alt="Najnowsza wersja"></a>
   <a href="https://github.com/jkusa87-art/File-Manager-AI-by-Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/File-Manager-AI-by-Paker/total?label=pobrania&style=for-the-badge" alt="Liczba pobrań"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/licencja-GPL%20v3-green?style=for-the-badge" alt="GPL v3"></a>
-  <img src="https://img.shields.io/badge/działa%20na-Windows%20%7C%20Linux-blue?style=for-the-badge" alt="Windows | Linux">
+  <img src="https://img.shields.io/badge/działa%20na-Windows%20%7C%20Android%20%7C%20Linux-blue?style=for-the-badge" alt="Windows | Android | Linux">
   <a href="https://pakersoft.com/?app=file-manager-ai"><img src="https://img.shields.io/badge/strona-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
 </p>
 
@@ -24,6 +24,7 @@ Zawsze najnowsza wersja. Za darmo i bez konta.
 | System | Plik |
 |---|---|
 | **Windows 10 i 11** | [`FileManager-Windows.exe`](https://github.com/jkusa87-art/File-Manager-AI-by-Paker/releases/latest/download/FileManager-Windows.exe) |
+| **Android** | [`FileManager-Android.apk`](https://github.com/jkusa87-art/File-Manager-AI-by-Paker/releases/latest/download/FileManager-Android.apk) |
 | **Linux** | [`FileManager-Linux.AppImage`](https://github.com/jkusa87-art/File-Manager-AI-by-Paker/releases/latest/download/FileManager-Linux.AppImage) |
 
 Windows może pokazać ostrzeżenie SmartScreen, bo pliki nie mają płatnego podpisu cyfrowego. Sumy kontrolne są w pliku `SHA256SUMS.txt` przy wydaniu.
