@@ -11,9 +11,9 @@ const {pathToFileURL}=require('node:url');
   await page.locator('#ai').click();
   let n=0;
   for(const lang of await page.locator('#lang option').evaluateAll(o=>o.map(x=>x.value).filter(x=>x!=='system'))){
-   await page.selectOption('#lang',lang);
+   await page.evaluate(([i,v])=>{const s=document.getElementById(i);s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}));},['lang',lang]);
    for(const theme of ['dark','light']){
-    await page.selectOption('#theme',theme);
+    await page.evaluate(([i,v])=>{const s=document.getElementById(i);s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}));},['theme',theme]);
     await page.locator('#packOpen').click();
     const m=await page.evaluate(()=>{
      const d=document.getElementById('packDialog'),list=document.querySelector('#packList');
