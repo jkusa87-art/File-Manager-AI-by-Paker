@@ -1,22 +1,32 @@
 <!-- PAKER:START -->
-<p align="center"><a href="https://pakersoft.com/"><img src=".github/readme/baner-en.png" width="100%" alt="File Manager AI by Paker – tidy files, everything stays local"></a></p>
+<p align="center"><a href="https://pakersoft.com/?app=file-manager-ai"><img src=".github/readme/baner-en.png" width="100%" alt="File Manager AI by Paker – files and duplicates in a folder you choose (test version)"></a></p>
 
 <p align="center"><a href="README.md">🇵🇱 Polski</a> &nbsp;|&nbsp; <b>🇬🇧 English</b></p>
 
 <p align="center">
+  <a href="https://github.com/jkusa87-art/File-Manager-AI-by-Paker/releases/latest"><img src="https://img.shields.io/github/v/release/jkusa87-art/File-Manager-AI-by-Paker?label=download&style=for-the-badge&color=f08a24" alt="Latest version"></a>
+  <a href="https://github.com/jkusa87-art/File-Manager-AI-by-Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/File-Manager-AI-by-Paker/total?label=downloads&style=for-the-badge" alt="Downloads"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-GPL%20v3-green?style=for-the-badge" alt="GPL v3"></a>
-  <a href="https://pakersoft.com/"><img src="https://img.shields.io/badge/website-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-blue?style=for-the-badge" alt="Windows | Linux">
+  <a href="https://pakersoft.com/?app=file-manager-ai"><img src="https://img.shields.io/badge/website-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
 </p>
 
 # File Manager AI by Paker
 
-**Tidy files, everything stays local.**
+**Files and duplicates in a folder you choose (test version).**
 
-A two-panel file manager with verified copying and a simple assistant that works offline. Still in preparation.
+Browse and copy files and find duplicates. With your permission, the app suggests Paker tools locally based on the selected file’s extension.
 
 ## 📥 Download
 
-There is no finished release yet.
+Always the latest version. Free, no account needed.
+
+| System | File |
+|---|---|
+| **Windows 10 and 11** | [`FileManager-Windows.exe`](https://github.com/jkusa87-art/File-Manager-AI-by-Paker/releases/latest/download/FileManager-Windows.exe) |
+| **Linux** | [`FileManager-Linux.AppImage`](https://github.com/jkusa87-art/File-Manager-AI-by-Paker/releases/latest/download/FileManager-Linux.AppImage) |
+
+Windows may show a SmartScreen warning because the files have no paid digital signature. Checksums are in `SHA256SUMS.txt` next to the release.
 
 Install and update every program with one click in **[Paker App Manager](https://github.com/jkusa87-art/Paker-Menedzer)**.
 

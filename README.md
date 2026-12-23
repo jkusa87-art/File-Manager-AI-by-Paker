@@ -1,22 +1,32 @@
 <!-- PAKER:START -->
-<p align="center"><a href="https://pakersoft.com/"><img src=".github/readme/baner-pl.png" width="100%" alt="Menedżer plików AI by Paker – porządek w plikach, wszystko lokalnie"></a></p>
+<p align="center"><a href="https://pakersoft.com/?app=file-manager-ai"><img src=".github/readme/baner-pl.png" width="100%" alt="Menedżer plików AI by Paker – pliki i duplikaty w wybranym folderze (wersja testowa)"></a></p>
 
 <p align="center"><b>🇵🇱 Polski</b> &nbsp;|&nbsp; <a href="README.en.md">🇬🇧 English</a></p>
 
 <p align="center">
+  <a href="https://github.com/jkusa87-art/File-Manager-AI-by-Paker/releases/latest"><img src="https://img.shields.io/github/v/release/jkusa87-art/File-Manager-AI-by-Paker?label=pobierz&style=for-the-badge&color=f08a24" alt="Najnowsza wersja"></a>
+  <a href="https://github.com/jkusa87-art/File-Manager-AI-by-Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/File-Manager-AI-by-Paker/total?label=pobrania&style=for-the-badge" alt="Liczba pobrań"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/licencja-GPL%20v3-green?style=for-the-badge" alt="GPL v3"></a>
-  <a href="https://pakersoft.com/"><img src="https://img.shields.io/badge/strona-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
+  <img src="https://img.shields.io/badge/działa%20na-Windows%20%7C%20Linux-blue?style=for-the-badge" alt="Windows | Linux">
+  <a href="https://pakersoft.com/?app=file-manager-ai"><img src="https://img.shields.io/badge/strona-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
 </p>
 
 # Menedżer plików AI by Paker
 
-**Porządek w plikach, wszystko lokalnie.**
+**Pliki i duplikaty w wybranym folderze (wersja testowa).**
 
-Menedżer plików z dwoma panelami, kopiowaniem ze sprawdzaniem poprawności i prostym asystentem, który działa bez internetu. Jest jeszcze w przygotowaniu.
+Przeglądaj i kopiuj pliki oraz wyszukuj duplikaty. Za Twoją zgodą aplikacja lokalnie podpowie narzędzia Paker na podstawie rozszerzenia wybranego pliku.
 
 ## 📥 Pobierz
 
-Nie ma jeszcze gotowego wydania.
+Zawsze najnowsza wersja. Za darmo i bez konta.
+
+| System | Plik |
+|---|---|
+| **Windows 10 i 11** | [`FileManager-Windows.exe`](https://github.com/jkusa87-art/File-Manager-AI-by-Paker/releases/latest/download/FileManager-Windows.exe) |
+| **Linux** | [`FileManager-Linux.AppImage`](https://github.com/jkusa87-art/File-Manager-AI-by-Paker/releases/latest/download/FileManager-Linux.AppImage) |
+
+Windows może pokazać ostrzeżenie SmartScreen, bo pliki nie mają płatnego podpisu cyfrowego. Sumy kontrolne są w pliku `SHA256SUMS.txt` przy wydaniu.
 
 Wszystkie programy zainstalujesz i zaktualizujesz jednym kliknięciem w **[Menedżerze Paker](https://github.com/jkusa87-art/Paker-Menedzer)**.
 
