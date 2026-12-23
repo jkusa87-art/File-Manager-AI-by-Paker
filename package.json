@@ -1,6 +1,6 @@
 {
   "name": "file-manager-ai-by-paker",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "private": true,
   "main": "desktop/main.cjs",
   "scripts": {
