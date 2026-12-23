@@ -56,3 +56,7 @@ main>aside,main>section:not(.toolbar){flex:none}
 .toolbar.actions{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.toolbar.actions button{flex:none;white-space:nowrap}
 @media(max-width:700px){.toolbar.actions{min-height:46px}}
 @media(max-width:700px){.pane-controls{flex-wrap:nowrap}.pane-controls input{min-width:0}.pane-controls select{width:38%}.pane .select-line{flex-wrap:nowrap;overflow-x:auto}.pane .select-line button{flex:none}.pane .select-line span{flex:none}}
+
+.pane-path{display:flex;flex-wrap:wrap;gap:6px;max-height:76px;overflow:auto;flex:none}.pane .pane-path button{position:relative;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.pane .pane-path button:hover:not(:disabled){border-color:var(--accent)}
+.pane .pane-path button[aria-current]{background:var(--sel);border-color:var(--accent)}.pane .pane-path .ahead{opacity:.6;font-weight:400;border-style:dashed}
+@media(max-width:700px){.pane-path{flex-wrap:nowrap;max-height:none;overflow-x:auto}.pane .pane-path button{flex:none;min-height:40px}}

@@ -1,3 +1,6 @@
+# 0.9.2
+- Ścieżka jako kafelki w obu panelach: każdy folder można kliknąć, a po cofnięciu wrócić jednym kliknięciem.
+
 # 0.9.1
 - Wydanie na Androida. Motyw zgodny z ustawieniem telefonu.
 
