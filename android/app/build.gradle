@@ -7,7 +7,7 @@ android {
   minSdk 26
   testInstrumentationRunner 'io.github.jkusa87art.filemanager.PackSmoke'
   targetSdk 35
-  versionCode 1000
+  versionCode 1001
   versionName '0.10.1'
  }
  signingConfigs { paker { // wspólny klucz rodziny Paker, w GitHub Actions z sekretów
