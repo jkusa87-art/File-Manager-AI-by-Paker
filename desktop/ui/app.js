@@ -1,7 +1,7 @@
 'use strict';
 (async()=>{
 const {T,lang,NAMES}=window.FM_I18N,$=s=>document.querySelector(s),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
-document.documentElement.lang=lang;document.title=$('#title').textContent=NAMES[lang];$('#ver').textContent='0.10.1';
+document.documentElement.lang=lang;document.title=$('#title').textContent=NAMES[lang];$('#ver').textContent='0.10.2';
 const ERR={access:'Brak dostępu. Plik jest w użyciu albo folder wymaga uprawnień administratora.',read:'Brak dostępu. Plik jest w użyciu albo folder wymaga uprawnień administratora.',space:'Za mało miejsca na dysku.',exists:'Taka nazwa już istnieje.',EEXIST:'Taka nazwa już istnieje.',name:'Ta nazwa ma niedozwolone znaki.',into:'Nie można włożyć folderu do niego samego.',archive:'Nie udało się otworzyć archiwum.',password:'Archiwum ma hasło. Otwórz je programem Paker.'};
 const errText=c=>T(ERR[c]||'Nie udało się wykonać tej operacji.');
 const call=async(m,...a)=>{const r=await window.fm.call(m,...a);if('err' in r)throw Object.assign(Error(r.err),{code:r.err});return r.ok;};
