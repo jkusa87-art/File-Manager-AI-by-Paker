@@ -50,7 +50,7 @@ Coś nie działa albo czegoś brakuje? **[Napisz albo nagraj wiadomość głosow
 
 ---
 
-**0.9.0-rc.2** · Kandydat do wydania. Instalatory produkcyjne pozostają niedostępne.
+**0.9.0** · Pierwsze wydanie (wersja testowa).
 
 [English](README.en.md) · [Prywatność](PRIVACY.md) · [Testy](tests/RESULTS.md) · [Warunki wydania](installer/README.md) · [Paker SDK](https://github.com/jkusa87-art/jkusa87-art.github.io/blob/main/paker-sdk/INTELLIGENCE.md)
 
@@ -116,7 +116,7 @@ Nie dodawać wpisu do produkcyjnego katalogu przed gotowymi instalatorami. Ident
 - Przed zmianami adapter sprawdza wszystkie uchwyty, zakres jednego katalogu, unikatowość, brak istniejących hardlinków i kolizji. Operacja jest sekwencyjna, nie atomowa. Przy błędzie zatrzymuje się i raportuje liczbę zweryfikowanych zmian, niepewną parę nazw i liczbę nierozpoczętych pozycji. Nie ponawia i nie cofa automatycznie operacji. Po częściowym wykonaniu sprawdź obie nazwy w katalogu. Zbiorcze cofanie nie jest dostępne; poprzednie cofanie pojedynczej operacji zostaje wyłączone po rozpoczęciu serii.
 - Działa tylko w prototypie desktop na systemie plików wspierającym hardlinki. Android: akcja ukryta do czasu weryfikacji operacji SAF. Nie dodano uprawnień, przesyłania danych ani zewnętrznych usług. Etykiety w 14 językach.
 
-## Zestawy aplikacji od 0.9.0-rc.2
+## Zestawy aplikacji od 0.9.0
 Otwórz asystenta lub wybierz plik i potwierdź „Propozycje aplikacji”. Wybierz „Utwórz pakiet aplikacji”, zaznacz programy i sprawdź listę „Wybrane”. Zapis wymaga potwierdzenia i wyboru nowego pliku z końcówką .pakerpack.json. Zestaw ma format 1 zgodny z Paker.Intelligence.SmartWorkspace. Zawiera wyłącznie identyfikatory aplikacji. Czytnik i edytor PDF pełnią różne role, podobnie jak edytor dokumentów i drukarka PDF.
 
 W Menedżerze Paker z funkcją Smart Migration otwórz import zestawu i sprawdź dostępne pozycje. Zestaw nie jest instalatorem. Wersja Android Menedżera wymaga osobnego wdrożenia funkcji przeglądu zestawów. Sam Menedżer plików nie uruchamia programów, nie instaluje APK i nie przegląda procesów.

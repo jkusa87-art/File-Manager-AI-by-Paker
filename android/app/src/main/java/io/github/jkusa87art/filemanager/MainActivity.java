@@ -28,20 +28,42 @@ public class MainActivity extends Activity {
  }
  @Override public void onCreate(Bundle b){
   super.onCreate(b);
-  web=new WebView(this);setContentView(web);
+  web=new WebView(this);
+  // Android 15 rysuje pod paskami systemowymi: treść odsuwamy od paska stanu, wcięcia i klawiatury.
+  android.widget.FrameLayout frame=new android.widget.FrameLayout(this);frame.addView(web);
+  boolean night=(getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES;
+  frame.setBackgroundColor(night?0xFF19232F:0xFFFFFFFF);
+  frame.setOnApplyWindowInsetsListener((v,insets)->{
+   if(android.os.Build.VERSION.SDK_INT>=30){
+    android.graphics.Insets i=insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout()|android.view.WindowInsets.Type.ime());
+    v.setPadding(i.left,i.top,i.right,i.bottom);return android.view.WindowInsets.CONSUMED;
+   }
+   return v.onApplyWindowInsets(insets);
+  });
+  setContentView(frame);
+  if(!night&&android.os.Build.VERSION.SDK_INT>=30&&getWindow().getInsetsController()!=null){int light=android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;getWindow().getInsetsController().setSystemBarsAppearance(light,light);}
   WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setAllowFileAccessFromFileURLs(false);s.setAllowUniversalAccessFromFileURLs(false);s.setBlockNetworkLoads(true);
   web.setWebChromeClient(new WebChromeClient());
   web.setWebViewClient(new WebViewClient(){
-   @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){return true;}
+   @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){if(r.hasGesture())new Links().openUrl(r.getUrl().toString());return true;}
    @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){
     String u=r.getUrl().toString();
     if(u.equals(HOME)||u.equals("file:///android_asset/catalog.js")||u.equals("file:///android_asset/core.js")||u.equals("file:///android_asset/app.js")||u.equals("file:///android_asset/style.css")
-      ||u.equals("file:///android_asset/paker.png")||u.equals("file:///android_asset/paker-anim.webp"))return null;
+      ||u.equals("file:///android_asset/paker.png")||u.equals("file:///android_asset/paker-anim.webp")
+      ||u.equals("file:///android_asset/paker-theme.js")||u.equals("file:///android_asset/paker-theme.css")||u.equals("file:///android_asset/paker-ads.js")||u.equals("file:///android_asset/paker-ads.css"))return null;
     return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
    }
   });
-  web.addJavascriptInterface(new Bridge(),"AndroidFiles");web.loadUrl(HOME);
+  web.addJavascriptInterface(new Bridge(),"AndroidFiles");web.addJavascriptInterface(new Links(),"PakerAndroid");web.loadUrl(HOME);
   if(android.os.Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::back);
+ }
+ /** Strona Paker i uwagi otwierają się w przeglądarce; program sam nie łączy się z internetem. */
+ private class Links{
+  @JavascriptInterface public void openUrl(String url){
+   Uri u=Uri.parse(url==null?"":url);
+   if(!"https".equals(u.getScheme())||!("pakersoft.com".equals(u.getHost())||"github.com".equals(u.getHost())))return;
+   runOnUiThread(()->{try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(android.content.ActivityNotFoundException e){/* brak przeglądarki */}});
+  }
  }
  private void reply(String id,boolean ok,Object value){
   runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())web.evaluateJavascript("window.fileReply("+JSONObject.quote(id)+","+ok+","+JSONObject.wrap(value)+")",null);});

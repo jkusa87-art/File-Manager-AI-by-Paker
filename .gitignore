@@ -12,3 +12,6 @@ artifacts/
 *.key
 .env
 .env.*
+installer/uninstall-files.nsh
+installer/*Setup*.exe
+shots/

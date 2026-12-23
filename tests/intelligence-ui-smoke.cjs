@@ -68,7 +68,7 @@ try {
   assert.deepEqual(packs,[['{"format":1,"apps":["pdf-reader","office"]}']]);
   assert.ok(!JSON.stringify(packs).includes('private-report'));
   await page.locator('#taskLearning').click();assert.equal(await page.locator('#taskHints').textContent(),'');
-  assert.deepEqual(requests,['pick','list','savePack']);assert.deepEqual(errors,[]);
+  assert.deepEqual(requests,[...(mobile?[]:['places']),'pick','list','savePack']);assert.deepEqual(errors,[]);
   await page.reload();assert.equal(await page.locator('#taskLearning').getAttribute('aria-pressed'),'false');
   await context.close();console.log(mobile?'PASS: Android bridge simulation, approved pack only, no persistence':'PASS: desktop bridge, local consent and no persistence');
  }

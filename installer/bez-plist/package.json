@@ -1,0 +1,1 @@
+{ "name": "plist", "version": "6.0.2", "description": "Zaślepka: pliki plist są potrzebne tylko do budowania na macOS, którego tu nie robimy", "main": "index.js", "license": "GPL-3.0" }

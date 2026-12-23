@@ -1,37 +1,46 @@
 {
   "name": "file-manager-ai-by-paker",
-  "version": "0.9.0-rc.2",
+  "version": "0.9.0",
   "private": true,
   "main": "desktop/main.cjs",
   "scripts": {
     "test": "node --test tests/*.test.cjs",
     "start": "electron .",
-    "dist": "electron-builder --win nsis"
+    "dist": "electron-builder --win dir",
+    "dist:linux": "electron-builder --linux AppImage"
   },
   "devDependencies": {
     "electron": "45.8.2",
-    "electron-builder": "27.0.0-alpha.18"
+    "electron-builder": "27.0.0-alpha.18",
+    "plist": "file:installer/bez-plist"
   },
   "build": {
     "publish": null,
     "appId": "io.github.jkusa87art.filemanager",
     "productName": "File Manager AI by Paker",
     "win": {
-      "target": "nsis",
+      "target": "dir",
       "icon": "art/paker.ico"
-    },
-    "nsis": {
-      "artifactName": "File-Manager-AI-Windows.exe",
-      "oneClick": false,
-      "perMachine": false
     },
     "files": [
       "shared/**/*",
       "desktop/**/*",
       "package.json"
-    ]
+    ],
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "art/icon.png",
+      "category": "Utility",
+      "artifactName": "FileManager-Linux.${ext}"
+    }
   },
   "overrides": {
-    "tar": "8.0.2"
-  }
+    "tar": "8.0.2",
+    "plist": "$plist"
+  },
+  "description": "File Manager AI by Paker",
+  "author": "PakerSoft (https://pakersoft.com)",
+  "license": "GPL-3.0"
 }

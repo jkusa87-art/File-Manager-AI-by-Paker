@@ -37,6 +37,7 @@ class Files {
     const h=this.#handles.get(id);if(!h||kind&&h.kind!==kind)throw Error('invalid handle');
     return this.#validate(h);
   }
+  async file(id){return (await this.#resolve(id,'file')).p;}
   async list(id){
     const h=await this.#resolve(id,'folder');const result=[];
     for(const entry of await fs.readdir(h.p,{withFileTypes:true})){

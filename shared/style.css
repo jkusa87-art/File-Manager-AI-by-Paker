@@ -42,3 +42,17 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 
 /* tryb i język są w oknie ustawień (koło zębate) */
 #theme,#lang{display:none}header{flex-wrap:nowrap;padding:8px 14px}.logo{width:44px}@media(max-width:560px){.settings{width:auto}header small{display:none}h1{font-size:17px}}
+
+/* okno: pasek z przyciskami, pod nim działania na zaznaczonym pliku, panele na całą wysokość */
+html,body{height:100%}body{min-height:0}main{display:flex;flex-direction:column;min-height:0;overflow:auto;padding:10px 14px}footer{display:none}
+#paker-settings{min-height:36px}
+.toolbar{gap:6px;flex:none}.toolbar button{min-height:38px;padding:6px 11px}.toolbar .gap{flex:1}.toolbar button[data-i]::before{content:attr(data-i);margin-inline-end:6px}
+.toolbar.actions{min-height:38px;margin-top:6px}.toolbar.actions button:disabled{display:none}.toolbar.actions button:not(:disabled)~#hint{display:none}#hint{color:var(--muted);font-size:13px}
+.panes{flex:1 0 auto;height:0;min-height:300px;margin:8px 0 0;gap:10px}.pane{padding:8px;gap:6px;min-height:0;overflow:hidden}
+.pane button,.pane input,.pane select{min-height:34px;padding:5px 9px}.pane ul{flex:1;min-height:0;overflow:auto;border-radius:8px}.pane li button{border-bottom:1px solid var(--line)}.pane li .mark{min-width:38px;border-bottom:1px solid var(--line)}
+.pane .select-line button{font-size:12.5px;min-height:30px;padding:3px 8px}.pane li .item:hover{background:color-mix(in srgb,var(--sel) 55%,transparent)}
+main>aside,main>section:not(.toolbar){flex:none}
+@media(max-width:700px){.panes{min-height:380px}.panes.dual{grid-template-rows:repeat(2,minmax(420px,1fr));min-height:850px}.toolbar .gap{display:none}.toolbar button{padding:6px 9px;font-size:14px}.pane li .item,.pane li .more,.pane li .mark{min-height:44px}}
+.toolbar.actions{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.toolbar.actions button{flex:none;white-space:nowrap}
+@media(max-width:700px){.toolbar.actions{min-height:46px}}
+@media(max-width:700px){.pane-controls{flex-wrap:nowrap}.pane-controls input{min-width:0}.pane-controls select{width:38%}.pane .select-line{flex-wrap:nowrap;overflow-x:auto}.pane .select-line button{flex:none}.pane .select-line span{flex:none}}

@@ -1,3 +1,8 @@
+# 0.9.0
+- Pierwsze publiczne wydanie. Nowy układ okna, miejsca i dyski, otwieranie plików, instalator Paker (14 języków), wersja na Linuksa.
+- Android: ikona ustawień działa, treść nie wchodzi pod pasek stanu.
+- Dotychczasowe wersje testowe (alfa, rc) odinstaluj ręcznie: instalator i podpis są nowe.
+
 # 0.2.0-alpha.1 (source only)
 - Verified-copy implementation using SHA-256 in both adapters.
 - Stable identity checks for desktop selected file/folder handles.

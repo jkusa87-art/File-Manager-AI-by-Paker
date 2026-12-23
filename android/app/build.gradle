@@ -7,8 +7,13 @@ android {
   minSdk 26
   testInstrumentationRunner 'io.github.jkusa87art.filemanager.PackSmoke'
   targetSdk 35
-  versionCode 13
-  versionName '0.9.0-rc.2'
+  versionCode 900
+  versionName '0.9.0'
  }
+ signingConfigs { paker { // wspólny klucz rodziny Paker, w GitHub Actions z sekretów
+  def ks = System.getenv('PAKER_KS_FILE')
+  if (ks) { storeFile file(ks); storePassword System.getenv('PAKER_KS_PASS'); keyAlias 'paker'; keyPassword System.getenv('PAKER_KS_PASS') }
+ } }
+ buildTypes { release { minifyEnabled false; signingConfig(System.getenv('PAKER_KS_FILE') ? signingConfigs.paker : signingConfigs.debug) } }
  sourceSets { main { assets.srcDirs = ['../../shared'] } }
 }
