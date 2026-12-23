@@ -1,3 +1,6 @@
+# 0.9.1
+- Wydanie na Androida. Motyw zgodny z ustawieniem telefonu.
+
 # 0.9.0
 - Pierwsze publiczne wydanie. Nowy układ okna, miejsca i dyski, otwieranie plików, instalator Paker (14 języków), wersja na Linuksa.
 - Android: ikona ustawień działa, treść nie wchodzi pod pasek stanu.

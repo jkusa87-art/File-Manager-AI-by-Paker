@@ -1,12 +1,5 @@
-## Menedżer plików AI by Paker 0.9.0
+## Menedżer plików AI by Paker 0.9.1
 
-Pierwsze wydanie (wersja testowa).
+**Wersja na Androida** (wersja testowa): przeglądanie i kopiowanie plików ze sprawdzeniem, wyszukiwanie w podfolderach, duplikaty i podgląd. Wygląd jasny lub ciemny tak jak w telefonie. Przenoszenie, zmiana nazw i kosz działają na razie tylko na komputerze.
 
-- **Miejsca od razu na ekranie:** Pulpit, Dokumenty, Pobrane, Obrazy i dyski. Dwa panele i karty.
-- **Kopiowanie ze sprawdzeniem:** po skopiowaniu program porównuje pliki. Kolejka do 100 plików, pauza i wznawianie.
-- **Porządek:** wyszukiwanie w podfolderach, duplikaty, największe pliki, masowa zmiana nazw, kosz z przywracaniem.
-- **Lokalnie:** pliki i ich nazwy nie opuszczają urządzenia.
-
-**Czego jeszcze nie ma:** kopiowania i przenoszenia całych folderów. Na Androidzie można kopiować i przeglądać, ale nie przenosić ani zmieniać nazw.
-
-First release (test version): places and drives on the start screen, two panes with tabs, verified copying with a queue, subfolder search, duplicates, batch rename and a recovery bin. Files never leave the device. Copying whole folders is not available yet.
+**Android version** (test version): browse and copy files with verification, search subfolders, find duplicates and preview. Follows the phone's light or dark theme. Moving, renaming and the recovery bin work on the computer only for now.

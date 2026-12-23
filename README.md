@@ -60,7 +60,7 @@ Coś nie działa albo czegoś brakuje? **[Napisz albo nagraj wiadomość głosow
 
 ---
 
-**0.9.0** · Pierwsze wydanie (wersja testowa).
+**0.9.1** · Pierwsze wydanie (wersja testowa).
 
 [English](README.en.md) · [Prywatność](PRIVACY.md) · [Testy](tests/RESULTS.md) · [Paker SDK](https://github.com/jkusa87-art/jkusa87-art.github.io/blob/main/paker-sdk/INTELLIGENCE.md)
 

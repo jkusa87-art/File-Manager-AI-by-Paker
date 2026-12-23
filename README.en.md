@@ -60,7 +60,7 @@ Something not working or missing? **[Write or record a voice message](https://pa
 
 ---
 
-Version 0.9.0, first release (test version). Shared HTML/CSS/JS, Electron filesystem adapter and Android Storage Access Framework adapter. Folder browsing, name filtering, folder creation and single-file copying. Local PL/EN rule-based search assistant only. See README.md for build instructions, security limitations and outstanding release gates. No network or broad storage permissions.
+Version 0.9.1, first release (test version). Shared HTML/CSS/JS, Electron filesystem adapter and Android Storage Access Framework adapter. Folder browsing, name filtering, folder creation and single-file copying. Local PL/EN rule-based search assistant only. See README.md for build instructions, security limitations and outstanding release gates. No network or broad storage permissions.
 
 Desktop prototype adds same-volume single-file move/rename and session-only undo; checked on Linux, not Windows. Android move/rename remains disabled. Copy checksum verification is implemented in both adapters; See tests/RESULTS.md for Windows upgrade and Android emulator coverage.
 
