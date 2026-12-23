@@ -1,3 +1,6 @@
+# 0.9.3
+- Bez kart i bez przycisków „Lewy panel” i „Prawy panel”: panel staje się aktywny po kliknięciu w dowolne jego miejsce.
+
 # 0.9.2
 - Ścieżka jako kafelki w obu panelach: każdy folder można kliknąć, a po cofnięciu wrócić jednym kliknięciem.
 

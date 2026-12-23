@@ -61,7 +61,7 @@ Coś nie działa albo czegoś brakuje? **[Napisz albo nagraj wiadomość głosow
 
 ---
 
-**0.9.2** · Pierwsze wydanie (wersja testowa).
+**0.9.3** · Pierwsze wydanie (wersja testowa).
 
 [English](README.en.md) · [Prywatność](PRIVACY.md) · [Testy](tests/RESULTS.md) · [Paker SDK](https://github.com/jkusa87-art/jkusa87-art.github.io/blob/main/paker-sdk/INTELLIGENCE.md)
 
@@ -97,8 +97,8 @@ Nie dodawać wpisu do produkcyjnego katalogu przed gotowymi instalatorami. Ident
 - Workflow release.yml: testy, zgodność z Paker SDK, instalacja i próba gotowego programu na Windows i Linuksie oraz próba na emulatorze Androida. Gałąź `wydaj-vX.Y.Z` publikuje wydanie.
 - Planowana sekcja katalogu: Pliki (pliki); starsze klienty: narzedzia. Nie publikować wpisu instalacyjnego przed zweryfikowanym wydaniem.
 
-## Dwupanelowość i karty (0.4.0-alpha.1)
-- Windows: domyślnie dwa panele; Android: jeden z przełącznikiem dwóch (na małym ekranie jeden pod drugim). Każdy panel ma maksymalnie 8 niezależnych kart z folderem, filtrem i sortowaniem. Przycisk nagłówka panelu wskazuje aktywny cel paska operacji. Po przełączeniu na kartę ze znanym folderem aplikacja ponownie pobiera listę; nie wykonuje automatycznych operacji na nieaktywnym panelu.
+## Dwa panele
+- Windows: domyślnie dwa panele; Android: jeden z przełącznikiem dwóch (na małym ekranie jeden pod drugim). Panel staje się aktywny po kliknięciu w dowolne jego miejsce i ma pomarańczową ramkę; działa na nim pasek u góry.
 - Kopiowanie: wybierz plik → Kopiuj → aktywuj drugi panel → wybierz folder docelowy → Wklej. Prawy przycisk na pliku (desktop) lub przycisk ⋯ otwiera menu kontekstowe. Android nadal udostępnia wyłącznie kopiowanie. Podgląd i kosz na Windows opisano niżej. Archiwa i przenoszenie między woluminami pozostają niedostępne.
 - Test UI opcjonalny: przy dostępnym Playwright i Chromium `CHROMIUM_PATH=/ścieżka/do/chromium node tests/ui-smoke.cjs`. Symulowany most Androida nie zastępuje testu SAF na urządzeniu.
 
