@@ -271,6 +271,8 @@ Section "Program" SecMain
     ${GetParent} "$INSTDIR" $1
     ExecWait '"$INSTDIR\Odinstaluj.exe" /S _?=$INSTDIR'
     Delete "$INSTDIR\Odinstaluj.exe"
+    Delete "$INSTDIR\license.txt"
+    SetOutPath "$TEMP"
     RMDir "$INSTDIR"
     StrCpy $INSTDIR "$1\File Manager by Paker"
   ${ElseIf} $0 != "File Manager by Paker"
@@ -363,6 +365,7 @@ Section "Uninstall"
   !insertmacro PakerUsunSkroty "$INSTDIR\${EXE}" all
   !include "uninstall-files.nsh"
   Delete "$INSTDIR\Odinstaluj.exe"
+  Delete "$INSTDIR\license.txt"
   RMDir "$INSTDIR"
   DeleteRegKey HKLM "${UNINSTKEY}"
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'

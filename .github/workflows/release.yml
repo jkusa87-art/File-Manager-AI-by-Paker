@@ -96,7 +96,7 @@ jobs:
           $k = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerFileManager'
           $e = Get-ItemProperty $k; $exe = Join-Path $e.InstallLocation 'File Manager by Paker.exe'
           if ($e.DisplayVersion -ne '${{ needs.version.outputs.version }}' -or -not (Test-Path $exe)) { throw 'wpis lub plik programu' }
-          if (Test-Path 'C:\Program Files\File Manager AI by Paker') { throw 'został stary folder' }
+          if (Test-Path 'C:\Program Files\File Manager AI by Paker') { Get-ChildItem 'C:\Program Files\File Manager AI by Paker' -Recurse | Select-Object FullName; throw 'został stary folder' }
           $env:PAKER_DOCS = [Environment]::GetFolderPath('MyDocuments')
           node tests/ci-app.mjs $exe
           if ($LASTEXITCODE -ne 0) { throw 'próba programu' }
