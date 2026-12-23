@@ -52,7 +52,7 @@ Coś nie działa albo czegoś brakuje? **[Napisz albo nagraj wiadomość głosow
 
 **0.9.0** · Pierwsze wydanie (wersja testowa).
 
-[English](README.en.md) · [Prywatność](PRIVACY.md) · [Testy](tests/RESULTS.md) · [Warunki wydania](installer/README.md) · [Paker SDK](https://github.com/jkusa87-art/jkusa87-art.github.io/blob/main/paker-sdk/INTELLIGENCE.md)
+[English](README.en.md) · [Prywatność](PRIVACY.md) · [Testy](tests/RESULTS.md) · [Paker SDK](https://github.com/jkusa87-art/jkusa87-art.github.io/blob/main/paker-sdk/INTELLIGENCE.md)
 
 Wybierz folder, zaznacz dokument i otwórz **Propozycje aplikacji**. Po włączeniu lokalnych sugestii program rozróżni np. czytanie i edycję PDF. Przed zapisem zestawu sprawdź listę aplikacji. Plik `.pakerpack.json` zawiera identyfikatory programów, bez nazw Twoich dokumentów i historii pracy. Dostępność instalatorów sprawdza Menedżer Paker. Wersja 1.3.13 Preview na Windows obsługuje import. Aktualizacja dla Androida oczekuje na wydanie.
 
@@ -83,7 +83,7 @@ Nie dodawać wpisu do produkcyjnego katalogu przed gotowymi instalatorami. Ident
 ## Analiza folderu i duplikaty (0.3.0)
 - Sumowanie znanych rozmiarów plików bez zawartości podfolderów, 5 największych plików, liczba folderów i plików o nieznanym rozmiarze. Nie jest to analiza całego dysku.
 - Grupowanie kandydatów według rozmiaru, następnie SHA-256, bez usuwania. Limity: 256 MiB na plik, 1 GiB i 200 prób haszowania na skan; pliki puste nie są kandydatami. Przy błędach/pominięciu wynik jest oznaczony jako częściowy, zatrzymanie następuje między plikami. Zmiany w trakcie odczytu mogą być niewykrywalne u części dostawców SAF. Identyczny hash nie jest oceną bezpieczeństwa pliku.
-- Workflow test-build.yml sprawdza zgodność SDK, testowe EXE oraz APK i aktualizację na emulatorze. Domyślnie działa bez dostępu do podpisów produkcyjnych. Lockfile jest przypięty. Przed produkcją sprawdzić aktualność zależności, testy urządzeń i podpis.
+- Workflow release.yml: testy, zgodność z Paker SDK, instalacja i próba gotowego programu na Windows i Linuksie oraz próba na emulatorze Androida. Gałąź `wydaj-vX.Y.Z` publikuje wydanie.
 - Planowana sekcja katalogu: Pliki (pliki); starsze klienty: narzedzia. Nie publikować wpisu instalacyjnego przed zweryfikowanym wydaniem.
 
 ## Dwupanelowość i karty (0.4.0-alpha.1)

@@ -7,7 +7,7 @@ adb install "$apk/debug/app-debug.apk"
 adb shell dumpsys package "$app" | grep -F "versionName=$(node -p "require('./package.json').version")"
 adb shell am start -W -n "$app/.MainActivity"; sleep 8
 mkdir -p shots; adb exec-out screencap -p > shots/android.png
-convert shots/android.png -resize 300x -quality 60 shots/android.jpg 2>/dev/null && { echo ZRZUT; base64 -w 200 shots/android.jpg; echo KONIEC; } || true
+echo ZRZUT; base64 -w 200 shots/android.png; echo KONIEC
 adb shell pidof "$app"
 adb shell am force-stop "$app"
 adb install -t "$apk/androidTest/debug/app-debug-androidTest.apk"
