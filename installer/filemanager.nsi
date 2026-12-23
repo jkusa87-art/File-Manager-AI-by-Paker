@@ -273,7 +273,14 @@ Section "Program" SecMain
     Delete "$INSTDIR\Odinstaluj.exe"
     Delete "$INSTDIR\license.txt"
     SetOutPath "$TEMP"
-    RMDir "$INSTDIR"
+    ; Windows zwalnia usunięte pliki z opóźnieniem, więc próbujemy kilka razy
+    ${For} $2 1 20
+      RMDir "$INSTDIR"
+      ${IfNot} ${FileExists} "$INSTDIR\*.*"
+        ${ExitFor}
+      ${EndIf}
+      Sleep 300
+    ${Next}
     StrCpy $INSTDIR "$1\File Manager by Paker"
   ${ElseIf} $0 != "File Manager by Paker"
     StrCpy $INSTDIR "$INSTDIR\File Manager by Paker"
