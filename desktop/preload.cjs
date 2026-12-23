@@ -1,2 +1,2 @@
-const {contextBridge,ipcRenderer}=require('electron');
-contextBridge.exposeInMainWorld('desktopFiles',{request:(method,...args)=>ipcRenderer.invoke('files:request',method,args)});
+const {contextBridge,ipcRenderer,webUtils}=require('electron');
+contextBridge.exposeInMainWorld('fm',{call:(method,...args)=>ipcRenderer.invoke('fm',method,args),on:cb=>ipcRenderer.on('fm',(_e,m)=>cb(m)),pathOf:f=>webUtils.getPathForFile(f)});

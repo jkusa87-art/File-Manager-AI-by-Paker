@@ -1,32 +1,65 @@
-const {app,BrowserWindow,dialog,ipcMain,Menu,shell}=require('electron');
-const fs=require('node:fs');
-const path=require('node:path');
-const {Files}=require('./files.cjs');
-const files=new Files();
-const {savePack}=require('./pack.cjs');
+'use strict';
+const {app,BrowserWindow,ipcMain,Menu,shell,nativeImage}=require('electron');
+const fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:child_process');
+const O=require('./ops.cjs');
 const web=url=>{try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}};
-/** Pulpit, Dokumenty, Pobrane, Obrazy, folder domowy i dyski – gotowe miejsca w pustej karcie. */
-async function places(){
- const out=[];
- for(const place of ['desktop','documents','downloads','pictures','home']){try{if(place!=='home'&&app.getPath(place)===app.getPath('home'))continue;out.push({...await files.grant(app.getPath(place)),kind:'folder',place});}catch{/* nie ma takiego folderu */}}
- const roots=process.platform==='win32'?[...'CDEFGHIJKLMNOPQRSTUVWXYZ'].map(c=>c+':\\').filter(p=>fs.existsSync(p)):['/'];
- for(const p of roots){try{out.push({...await files.grant(p),kind:'folder',place:'disk'});}catch{/* pusty napęd */}}
+/** Pulpit, Dokumenty, Pobrane, Obrazy, folder domowy i dyski. */
+function places(){
+ const out=[],home=app.getPath('home');
+ for(const id of ['desktop','documents','downloads','pictures','home'])try{const p=app.getPath(id);if((id==='home'||p!==home)&&fs.existsSync(p))out.push({id,path:p});}catch{/* nie ma takiego folderu */}
+ const roots=process.platform==='win32'?[...'CDEFGHIJKLMNOPQRSTUVWXYZAB'].map(c=>c+':\\').filter(p=>{try{fs.readdirSync(p);return true;}catch{return false;}}):['/'];
+ for(const p of roots)out.push({id:'disk',path:p});
  return out;
 }
+const icons=new Map(),OWN=/\.(exe|lnk|ico|url|msi|scr|cpl)$/i;
+async function icon(p){const k=OWN.test(p)?p:path.extname(p).toLowerCase()||'*';if(!icons.has(k)){if(icons.size>3000)icons.clear();icons.set(k,app.getFileIcon(p,{size:'small'}).then(i=>i.isEmpty()?'':i.toDataURL(),()=>''));}return icons.get(k);}
 Menu.setApplicationMenu(null);
 if(!app.requestSingleInstanceLock())app.quit();
 else app.whenReady().then(()=>{
- const win=new BrowserWindow({width:1240,height:800,icon:path.join(__dirname,'../shared/paker.png'),minWidth:360,minHeight:520,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
+ const win=new BrowserWindow({width:1240,height:800,icon:path.join(__dirname,'../shared/paker.png'),minWidth:760,minHeight:480,backgroundColor:'#f4f6fa',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
  win.webContents.setWindowOpenHandler(({url})=>{const u=web(url);if(u)shell.openExternal(u).catch(()=>{});return {action:'deny'};});
  win.webContents.on('will-navigate',e=>e.preventDefault());
  app.on('second-instance',()=>{if(win.isDestroyed())return;if(win.isMinimized())win.restore();win.focus();});
- const actions={places,open:async id=>{const error=await shell.openPath(await files.file(id));if(error)throw Error(error);return true;},savePack:payload=>savePack(payload,options=>dialog.showSaveDialog(win,options)),pick:async()=>{const r=await dialog.showOpenDialog(win,{properties:['openDirectory']});return r.canceled?null:files.grant(r.filePaths[0]);},list:id=>files.list(id),mkdir:(id,name)=>files.mkdir(id,name),copy:(id,dst)=>files.copy(id,dst),rename:(id,name)=>files.rename(id,name),move:(id,dst)=>files.move(id,dst),undo:()=>files.undo(),hash:id=>files.hash(id),preview:id=>files.preview(id),trash:id=>files.trash(id),trashList:()=>files.trashList(),restoreTrash:id=>files.restoreTrash(id),batchRename:encoded=>files.batchRename(encoded)};
- const arity={places:0,open:1,savePack:1,pick:0,list:1,mkdir:2,copy:2,rename:2,move:2,undo:0,hash:1,preview:1,trash:1,trashList:0,restoreTrash:1,batchRename:1};
- let active=false;
- ipcMain.handle('files:request',async(event,method,args)=>{
-  if(event.sender!==win.webContents||event.senderFrame!==win.webContents.mainFrame||!Object.hasOwn(actions,method)||!Array.isArray(args)||args.length!==arity[method]||args.some(a=>typeof a!=='string'||a.length>(method==='batchRename'?50000:method==='savePack'?4096:180))||active)throw Error('invalid request');
-  active=true;try{return await actions[method](...args);}finally{active=false;}
+ const send=m=>{if(!win.isDestroyed())win.webContents.send('fm',m);};
+ let job=null,last=[];const watch=[null,null];
+ /* jedna długa operacja naraz; postęp co 100 ms */
+ async function run(kind,fn){
+  if(job)throw Object.assign(Error('busy'),{code:'busy'});
+  let at=0;const j=job={errors:[],total:0,done:0,files:0,ready:0,name:'',stopped:false,all:'',wait:null,
+   tell(){const n=Date.now();if(n-at<100)return;at=n;send({type:'progress',kind,total:j.total,done:j.done,files:j.files,ready:j.ready,name:j.name});},
+   ask(i){if(j.all)return Promise.resolve(j.all);send({type:'ask',...i});return new Promise(r=>{j.wait=r;});}};
+  try{const value=await fn(j);return {value,errors:j.errors.slice(0,200),count:j.errors.length,ready:j.ready};}
+  catch(e){return {fail:e.code==='stopped'?'stopped':O.codeOf(e),file:e.file||'',errors:j.errors.slice(0,200),count:j.errors.length,ready:j.ready};}
+  finally{job=null;}
+ }
+ const texts=a=>{if(!Array.isArray(a)||!a.length||a.some(x=>typeof x!=='string'))throw Error('args');return a;};
+ const actions={
+  places,home:()=>({desktop:app.getPath('desktop'),documents:app.getPath('documents'),sep:path.sep,windows:process.platform==='win32'}),
+  list:p=>O.list(p),free:p=>O.free(p),exists:p=>fs.existsSync(O.full(p)),
+  icons:list=>Promise.all(texts(list).slice(0,200).map(p=>icon(O.full(p)))),
+  open:async p=>{const e=await shell.openPath(O.full(p));if(e)throw Object.assign(Error(e),{code:'open'});return true;},
+  edit:p=>{p=O.full(p);if(process.platform!=='win32')return actions.open(p);return new Promise((ok,no)=>{const c=spawn('notepad.exe',[p],{detached:true,stdio:'ignore'});c.on('spawn',()=>{c.unref();ok(true);});c.on('error',no);});},
+  reveal:p=>{shell.showItemInFolder(O.full(p));return true;},
+  props:p=>O.full(p)&&fs.statSync(O.full(p)).size,
+  mkdir:(p,n)=>O.mkdir(p,n),mkfile:(p,n)=>O.mkfile(p,n),
+  rename:async(p,n)=>{last=await O.rename(p,n);return true;},renameMany:async(d,l)=>{last=await O.renameMany(d,l);return last.length;},
+  undo:async()=>{const l=last;last=[];return O.undo(l);},canUndo:()=>last.length,
+  transfer:(src,dst,move)=>run(move?'move':'copy',async j=>{const m=await O.transfer(texts(src),dst,move===true,j);if(m.length)last=m;return m.length;}),
+  trash:src=>run('trash',async j=>{const l=texts(src);j.files=l.length;for(const p of l){if(j.stopped)break;j.name=p;try{await shell.trashItem(O.full(p));}catch{j.errors.push({file:p,code:'trash'});}j.ready++;j.tell();}return true;}),
+  pack:(src,zip)=>run('pack',j=>O.pack(texts(src),zip,j)),extract:(f,dst)=>run('extract',j=>O.extract(f,dst,j)),
+  search:(d,o)=>run('search',j=>O.search(d,{name:String(o.name||''),text:String(o.text||'')},j,f=>send({type:'found',...f}))),
+  analyze:d=>run('analyze',j=>O.analyze(d,j)),sizeOf:src=>run('size',j=>O.sizeOf(texts(src),j)),
+  view:p=>O.view(p),
+  answer:(a,all)=>{if(job?.wait&&['over','skip','both','stop'].includes(a)){if(all)job.all=a;const w=job.wait;job.wait=null;w(a);}return true;},
+  stop:()=>{if(job){job.stopped=true;if(job.wait){const w=job.wait;job.wait=null;w('stop');}}return true;},
+  watch:(i,p)=>{i=i===1?1:0;watch[i]?.close();watch[i]=null;try{let t;watch[i]=fs.watch(O.full(p),()=>{clearTimeout(t);t=setTimeout(()=>send({type:'changed',pane:i}),400);});watch[i].on('error',()=>{watch[i]?.close();watch[i]=null;});}catch{/* np. dysk sieciowy */}return true;},
+  bin:()=>{if(process.platform==='win32')spawn('explorer.exe',['shell:RecycleBinFolder'],{detached:true,stdio:'ignore'}).unref();return true;},
+  terminal:p=>{p=O.full(p);if(process.platform==='win32')spawn('cmd.exe',['/c','start','','cmd.exe'],{cwd:p,detached:true,stdio:'ignore'}).unref();return true;}
+ };
+ ipcMain.handle('fm',async(event,method,args)=>{
+  if(event.sender!==win.webContents||event.senderFrame!==win.webContents.mainFrame||typeof method!=='string'||!Object.hasOwn(actions,method)||!Array.isArray(args)||args.length>3)return {err:'request'};
+  try{return {ok:await actions[method](...args)};}catch(e){return {err:O.codeOf(e)};}
  });
- win.loadFile(path.join(__dirname,'../shared/index.html'));
+ win.loadFile(path.join(__dirname,'ui/index.html'));
 });
 app.on('window-all-closed',()=>app.quit());

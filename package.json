@@ -1,6 +1,6 @@
 {
   "name": "file-manager-ai-by-paker",
-  "version": "0.9.3",
+  "version": "0.10.0",
   "private": true,
   "main": "desktop/main.cjs",
   "scripts": {
@@ -17,7 +17,7 @@
   "build": {
     "publish": null,
     "appId": "io.github.jkusa87art.filemanager",
-    "productName": "File Manager AI by Paker",
+    "productName": "File Manager by Paker",
     "win": {
       "target": "dir",
       "icon": "art/paker.ico"
@@ -40,7 +40,11 @@
     "tar": "8.0.2",
     "plist": "$plist"
   },
-  "description": "File Manager AI by Paker",
+  "description": "File Manager by Paker",
   "author": "PakerSoft (https://pakersoft.com)",
-  "license": "GPL-3.0"
+  "license": "GPL-3.0",
+  "dependencies": {
+    "yauzl": "^3.4.0",
+    "yazl": "^3.3.1"
+  }
 }

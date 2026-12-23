@@ -5,7 +5,6 @@ const os=require('node:os');
 const path=require('node:path');
 const C=require('../shared/core.js');
 const catalog=require('../shared/catalog.js');
-const {savePack}=require('../desktop/pack.cjs');
 
 test('catalog, capability and platform filters do not conflate related tools',()=>{
  assert.deepEqual(C.taskChoices('pdf-read','android'),{direct:['pdf-reader'],related:['pdf-editor']});
@@ -36,23 +35,6 @@ test('pack wire format is canonical and cannot carry filenames, URLs, history or
   assert.throws(()=>C.encodePack(ids,'android'));
  for(const text of ['{}',null,'xxx',' '.repeat(4097),data.replace('1','2'),data.replace('1','1,"format":1'),data+' ',data.replace('1','1,"path":"private"'),data.replace('1','1,"url":"x"')])
   assert.throws(()=>C.validatePack(text,'windows'));
-});
-test('Windows native pack writer requires a chosen new destination and preserves existing files',async()=>{
- const folder=await fs.mkdtemp(path.join(os.tmpdir(),'paker-pack-'));
- const filePath=path.join(folder,'workspace.pakerpack.json');
- const data=C.encodePack(['pdf-reader','office'],'windows');
- try{
-  let calls=0;
-  const choose=async()=>{calls++;return {canceled:false,filePath}};
-  await assert.rejects(savePack('{"format":1,"apps":["phone-backup"]}',choose));
-  assert.equal(calls,0);
-  assert.deepEqual(await savePack(data,async()=>({canceled:true})),{status:'cancelled'});
-  await assert.rejects(savePack(data,async()=>({canceled:false,filePath:filePath+'.exe'})));
-  assert.deepEqual(await fs.readdir(folder),[]);
-  assert.deepEqual(await savePack(data,choose),{status:'saved'});
-  await assert.rejects(savePack(C.encodePack(['paker'],'windows'),choose));
-  assert.equal(await fs.readFile(filePath,'utf8'),data);
- }finally{await fs.rm(folder,{recursive:true,force:true})}
 });
 test('Android native allowlist matches SDK platform IDs and export has no new permissions',async()=>{
  const root=path.join(__dirname,'../android/app/src/main');

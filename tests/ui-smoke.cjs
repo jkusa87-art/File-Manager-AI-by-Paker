@@ -1,10 +1,10 @@
 // Optional interactive regression smoke test: Node + Playwright + Chromium.
 const {chromium}=require('playwright');
-const assert=require('node:assert/strict');const fs=require('node:fs/promises');const os=require('node:os');const path=require('node:path');const {pathToFileURL}=require('node:url');const {Files}=require('../desktop/files.cjs');
+const assert=require('node:assert/strict');const fs=require('node:fs/promises');const os=require('node:os');const path=require('node:path');const {pathToFileURL}=require('node:url');const {Files}=require('./fake-files.cjs');
 (async()=>{const root=await fs.mkdtemp(path.join(os.tmpdir(),'paker-ui-'));let browser;
 try{const left=path.join(root,'Left'),right=path.join(root,'Right');await fs.mkdir(left);await fs.mkdir(right);await fs.mkdir(path.join(left,'Nested'));await fs.writeFile(path.join(left,'Nested','Deep.txt'),'nested file');await fs.writeFile(path.join(left,'report2.txt'),'report');await fs.writeFile(path.join(left,'report10.txt'),'longer report');
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
- for(const mobile of [false,true]){const adapter=new Files(),picks=[left,right];const context=await browser.newContext({locale:'pl-PL',viewport:mobile?{width:360,height:800}:{width:1200,height:800}});const page=await context.newPage();const errors=[];page.on('pageerror',err=>errors.push(err.message));
+ for(const mobile of [true]){const adapter=new Files(),picks=[left,right];const context=await browser.newContext({locale:'pl-PL',viewport:mobile?{width:360,height:800}:{width:1200,height:800}});const page=await context.newPage();const errors=[];page.on('pageerror',err=>errors.push(err.message));
  await page.exposeFunction('nativeRequest',async(method,args)=>{if(method==='pick')return adapter.grant(picks.shift());if(method==='copy')await new Promise(r=>setTimeout(r,700));return adapter[method](...args);});
  await page.addInitScript(({mobile})=>{if(mobile)window.AndroidFiles={request(id,method,json){window.nativeRequest(method,JSON.parse(json)).then(v=>window.fileReply(id,true,v),()=>window.fileReply(id,false,null));}};else window.desktopFiles={request:(method,...args)=>window.nativeRequest(method,args)};},{mobile});
  await page.goto(pathToFileURL(path.resolve(__dirname,'../shared/index.html')).href);await page.locator('#pick').click();await page.locator('[data-pane="0"] .pane-path').getByText('Left',{exact:true}).waitFor();

@@ -1,5 +1,5 @@
 <!-- PAKER:START -->
-<p align="center"><a href="https://pakersoft.com/?app=file-manager-ai"><img src=".github/readme/baner-en.png" width="100%" alt="File Manager AI by Paker – files and duplicates in a folder you choose (test version)"></a></p>
+<p align="center"><a href="https://pakersoft.com/?app=file-manager-ai"><img src=".github/readme/baner-en.png" width="100%" alt="File Manager by Paker – files and duplicates in a folder you choose (test version)"></a></p>
 
 <p align="center"><a href="README.md">🇵🇱 Polski</a> &nbsp;|&nbsp; <b>🇬🇧 English</b></p>
 
@@ -11,7 +11,7 @@
   <a href="https://pakersoft.com/?app=file-manager-ai"><img src="https://img.shields.io/badge/website-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
 </p>
 
-# File Manager AI by Paker
+# File Manager by Paker
 
 **Files and duplicates in a folder you choose (test version).**
 
@@ -61,10 +61,13 @@ Something not working or missing? **[Write or record a voice message](https://pa
 
 ---
 
-Version 0.9.3, first release (test version). Shared HTML/CSS/JS, Electron filesystem adapter and Android Storage Access Framework adapter. Folder browsing, name filtering, folder creation and single-file copying. Local PL/EN rule-based search assistant only. See README.md for build instructions, security limitations and outstanding release gates. No network or broad storage permissions.
+**A plain, fast file manager.** A new two-pane window and a new name without “AI”.
 
-Desktop prototype adds same-volume single-file move/rename and session-only undo; checked on Linux, not Windows. Android move/rename remains disabled. Copy checksum verification is implemented in both adapters; See tests/RESULTS.md for Windows upgrade and Android emulator coverage.
+- **Drag and drop** files and folders between panes, into a folder on the list and from Explorer.
+- **Icons between the panes:** view, edit, rename, copy, move, delete, pack, new folder. Also keys F2–F8.
+- **Right-click** any file or folder: open, copy, move, cut, paste, rename, delete, pack, unpack, properties.
+- **Dense, readable list** with real icons, type, size and date. Click a header to sort.
+- **Whole folders** can be copied and moved, with progress and a question about existing files.
+- ZIP pack and unpack, multi-rename, search by name and content, space analysis, undo. Deleted files go to the system Recycle Bin.
 
-Read-only current-folder statistics and bounded duplicate scanning via SHA-256 added (no deletion). Limits: 256 MiB per file, 1 GiB per scan, up to 200 attempts. Test-only CI workflow builds a debug APK and Windows test installer without release publishing.
-
-Choose Create app pack in the assistant to review platform-specific suggestions. Nothing is selected initially. Save a new .pakerpack.json file using the system picker. The format is compatible with PakerSoft.Intelligence 0.1.0-preview.1 and carries only catalogue IDs. Availability is resolved in Paker Manager. File Manager never downloads or installs a package.
+On phones the name changes and “AI” hints are gone; the new window is for Windows and Linux for now.

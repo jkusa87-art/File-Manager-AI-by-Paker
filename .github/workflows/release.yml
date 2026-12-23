@@ -1,4 +1,4 @@
-name: Menedżer plików AI – budowanie i testy
+name: Menedżer plików – budowanie i testy
 on:
   push:
     branches: [main, 'test-*', 'wydaj-v*']
@@ -26,8 +26,9 @@ jobs:
           if [[ "$GITHUB_REF" == refs/heads/wydaj-v* ]]; then [[ "$GITHUB_REF_NAME" == "wydaj-v$v" ]]; publish=true; fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "release=$publish" >> "$GITHUB_OUTPUT"
+      - run: npm ci --ignore-scripts
       - run: npm test
-      - run: for f in shared/*.js desktop/*.cjs; do node --check "$f"; done
+      - run: for f in shared/*.js desktop/*.cjs desktop/ui/*.js; do node --check "$f"; done
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: '8.0.x' }
       - name: Zestawy i katalog w Paker SDK
@@ -39,8 +40,6 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/paker-ui/node_modules"
           "$NODE_PATH/.bin/playwright" install --with-deps chromium
           export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
-          node tests/intelligence-ui-smoke.cjs
-          node tests/layout.cjs
           node tests/ui-smoke.cjs
   desktop-linux:
     needs: version
@@ -89,17 +88,22 @@ jobs:
       - name: Instalacja, próba programu i odinstalowanie
         shell: pwsh
         run: |
+          # najpierw poprzednia wersja (z „AI” w nazwie), żeby sprawdzić aktualizację
+          Invoke-WebRequest https://github.com/jkusa87-art/File-Manager-AI-by-Paker/releases/download/v0.9.3/FileManager-Windows.exe -OutFile stara.exe
+          Start-Process .\stara.exe -ArgumentList '/S' -Wait
+          if (-not (Test-Path 'C:\Program Files\File Manager AI by Paker\File Manager AI by Paker.exe')) { throw 'poprzednia wersja' }
           $p = Start-Process .\FileManager-Windows.exe -ArgumentList '/S' -Wait -PassThru; if ($p.ExitCode -ne 0) { throw "instalator: $($p.ExitCode)" }
           $k = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerFileManager'
-          $e = Get-ItemProperty $k; $exe = Join-Path $e.InstallLocation 'File Manager AI by Paker.exe'
+          $e = Get-ItemProperty $k; $exe = Join-Path $e.InstallLocation 'File Manager by Paker.exe'
           if ($e.DisplayVersion -ne '${{ needs.version.outputs.version }}' -or -not (Test-Path $exe)) { throw 'wpis lub plik programu' }
+          if (Test-Path 'C:\Program Files\File Manager AI by Paker') { throw 'został stary folder' }
           $env:PAKER_DOCS = [Environment]::GetFolderPath('MyDocuments')
           node tests/ci-app.mjs $exe
           if ($LASTEXITCODE -ne 0) { throw 'próba programu' }
           Start-Process (Join-Path $e.InstallLocation 'Odinstaluj.exe') -ArgumentList '/S' -Wait
           for ($i = 0; $i -lt 30 -and (Test-Path $k); $i++) { Start-Sleep 1 }
           if ((Test-Path $exe) -or (Test-Path $k)) { throw 'odinstalowanie' }
-          $left = Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu\Programs" -Filter '*AI by Paker.lnk'; if ($left) { throw 'został skrót' }
+          $left = Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu\Programs" -Filter '*AI by Paker.lnk' ; $left = @($left) + @(Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu\Programs" -Filter 'File Manager by Paker.lnk'); if ($left | Where-Object { $_ }) { throw 'został skrót' }
           Write-Host 'PASS: instalacja i odinstalowanie'
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: "FileManager-*.exe", if-no-files-found: error }
@@ -237,5 +241,5 @@ jobs:
           if [[ -z "$existing" ]]; then existing=$(git ls-remote origin "refs/tags/$tag" | cut -f1); fi
           [[ -z "$existing" || "$existing" == "$GITHUB_SHA" ]]
           (cd dist && files=(FileManager-Windows.exe FileManager-Setup-"$VERSION".exe FileManager-Linux.AppImage) && { [[ ! -f FileManager-Android.apk ]] || files+=(FileManager-Android.apk); } && sha256sum "${files[@]}" > SHA256SUMS.txt)
-          gh release create "$tag" --target "$GITHUB_SHA" --draft --title "File Manager AI by Paker $tag" --notes-file RELEASE.md dist/*
+          gh release create "$tag" --target "$GITHUB_SHA" --draft --title "File Manager by Paker $tag" --notes-file RELEASE.md dist/*
           gh release edit "$tag" --draft=false --latest
