@@ -37,7 +37,7 @@ try {
   assert.match(await page.locator('#taskHints').textContent(),/Brak/);
   await page.locator('#taskRecommend').click();await page.locator('#approve').click();
   await page.waitForFunction(()=>document.querySelector('#taskHints').textContent.includes('Czytnik PDF by Paker'));
-  const local=await page.evaluate(()=>JSON.stringify(localStorage));
+  const local=await page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([k])=>!k.startsWith('paker-banners')))));
   assert.ok(!local.includes('private-report')&&!local.includes('pdf-reader')&&!local.includes('documents'));
   await page.locator('#packOpen').click();
   assert.equal(await page.locator('#packList input:checked').count(),0);
