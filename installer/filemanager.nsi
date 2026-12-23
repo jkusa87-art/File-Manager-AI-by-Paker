@@ -265,24 +265,22 @@ Section "Program" SecMain
   nsExec::Exec 'taskkill /im "File Manager AI by Paker.exe" /f'
   Sleep 400
   ; folder instalacji zawsze kończy się na „File Manager by Paker” – odinstalowanie nie usunie cudzych plików
+  ; do wersji 0.9.3 program miał „AI” w nazwie: usuwa go jego własny odinstalator, a nowy trafia obok, do tego samego folderu nadrzędnego
+  ReadRegStr $3 HKLM "${UNINSTKEY}" "InstallLocation"
+  ${If} $3 != ""
+  ${AndIf} ${FileExists} "$3\File Manager AI by Paker.exe"
+    ${GetParent} "$3" $1
+    ExecWait '"$3\Odinstaluj.exe" /S _?=$3'
+    Delete "$3\Odinstaluj.exe"
+    Delete "$3\license.txt"
+    RMDir "$3"
+    ${If} $INSTDIR == $3
+    ${OrIf} $INSTDIR == "$PROGRAMFILES64\File Manager by Paker"
+      StrCpy $INSTDIR "$1\File Manager by Paker"
+    ${EndIf}
+  ${EndIf}
   ${GetFileName} "$INSTDIR" $0
-  ${If} $0 == "File Manager AI by Paker"
-    ; do wersji 0.9.3 program miał „AI” w nazwie: usuwamy go własnym odinstalatorem i instalujemy obok
-    ${GetParent} "$INSTDIR" $1
-    ExecWait '"$INSTDIR\Odinstaluj.exe" /S _?=$INSTDIR'
-    Delete "$INSTDIR\Odinstaluj.exe"
-    Delete "$INSTDIR\license.txt"
-    SetOutPath "$TEMP"
-    ; Windows zwalnia usunięte pliki z opóźnieniem, więc próbujemy kilka razy
-    ${For} $2 1 20
-      RMDir "$INSTDIR"
-      ${IfNot} ${FileExists} "$INSTDIR\*.*"
-        ${ExitFor}
-      ${EndIf}
-      Sleep 300
-    ${Next}
-    StrCpy $INSTDIR "$1\File Manager by Paker"
-  ${ElseIf} $0 != "File Manager by Paker"
+  ${If} $0 != "File Manager by Paker"
     StrCpy $INSTDIR "$INSTDIR\File Manager by Paker"
   ${EndIf}
   SetOutPath "$INSTDIR"
