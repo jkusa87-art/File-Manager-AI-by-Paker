@@ -2,7 +2,11 @@
 /* pl|en|de|fr|es|it|pt|nl|cs|sk|uk|ru|tr|zh */
 window.FM_I18N=(()=>{const CODES=['pl','en','de','fr','es','it','pt','nl','cs','sk','uk','ru','tr','zh'];
 const NAMES={pl:'Menedżer plików by Paker',en:'File Manager by Paker',de:'Dateimanager by Paker',fr:'Gestionnaire de fichiers by Paker',es:'Gestor de archivos by Paker',it:'Gestore file by Paker',pt:'Gestor de ficheiros by Paker',nl:'Bestandsbeheer by Paker',cs:'Správce souborů by Paker',sk:'Správca súborov by Paker',uk:'Файловий менеджер by Paker',ru:'Файловый менеджер by Paker',tr:'Dosya Yöneticisi by Paker',zh:'文件管理器 by Paker'};
-const ROWS=`Kopiuj|Copy|Kopieren|Copier|Copiar|Copia|Copiar|Kopiëren|Kopírovat|Kopírovať|Копіювати|Копировать|Kopyala|复制
+const ROWS=`Drugie okno|Second window|Zweites Fenster|Deuxième fenêtre|Segunda ventana|Seconda finestra|Segunda janela|Tweede venster|Druhé okno|Druhé okno|Друге вікно|Второе окно|İkinci pencere|第二窗口
+W górę|Up|Nach oben|Dossier parent|Subir|Su|Subir|Omhoog|Nahoru|Nahor|Вгору|Вверх|Yukarı|上一级
+Skopiować do drugiego okna?|Copy to the other window?|In das andere Fenster kopieren?|Copier vers l’autre fenêtre ?|¿Copiar a la otra ventana?|Copiare nell’altra finestra?|Copiar para a outra janela?|Naar het andere venster kopiëren?|Zkopírovat do druhého okna?|Skopírovať do druhého okna?|Скопіювати в інше вікно?|Скопировать в другое окно?|Diğer pencereye kopyalansın mı?|复制到另一个窗口？
+Przenieść do drugiego okna?|Move to the other window?|In das andere Fenster verschieben?|Déplacer vers l’autre fenêtre ?|¿Mover a la otra ventana?|Spostare nell’altra finestra?|Mover para a outra janela?|Naar het andere venster verplaatsen?|Přesunout do druhého okna?|Presunúť do druhého okna?|Перемістити в інше вікно?|Переместить в другое окно?|Diğer pencereye taşınsın mı?|移动到另一个窗口？
+Kopiuj|Copy|Kopieren|Copier|Copiar|Copia|Copiar|Kopiëren|Kopírovat|Kopírovať|Копіювати|Копировать|Kopyala|复制
 Przenieś|Move|Verschieben|Déplacer|Mover|Sposta|Mover|Verplaatsen|Přesunout|Presunúť|Перемістити|Переместить|Taşı|移动
 Nowy folder|New folder|Neuer Ordner|Nouveau dossier|Nueva carpeta|Nuova cartella|Nova pasta|Nieuwe map|Nová složka|Nový priečinok|Нова папка|Новая папка|Yeni klasör|新建文件夹
 Usuń|Delete|Löschen|Supprimer|Eliminar|Elimina|Eliminar|Verwijderen|Smazat|Odstrániť|Видалити|Удалить|Sil|删除

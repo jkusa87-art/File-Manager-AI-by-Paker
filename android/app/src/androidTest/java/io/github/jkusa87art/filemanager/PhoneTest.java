@@ -57,6 +57,14 @@ public final class PhoneTest extends Instrumentation {
    js("document.querySelector('.disk').click()");expect("[...document.querySelectorAll('.row b')].some(x=>x.textContent==='Paker próba')");
    js("[...document.querySelectorAll('.row')].find(x=>x.innerText.includes('Paker próba')).click()");expect("[...document.querySelectorAll('.row b')].some(x=>x.textContent==='paczka.zip')");
    expect("!!document.querySelector('#paker-settings')&&!!document.querySelector('#paker-ad img')");
+   // drugie okno: otwarcie, ten sam układ obok, kopiowanie prosto do drugiego okna
+   String two="document.querySelectorAll('.pane')[1]";File cel=new File(Environment.getExternalStorageDirectory(),"Paker cel/paczka.zip");check(!cel.exists(),"plik już jest w celu");
+   js("document.querySelector('#two').click()");expect(two+".querySelectorAll('.disk').length>0&&"+two+".offsetHeight>80");
+   js(two+".querySelector('.disk').click()");expect("[..."+two+".querySelectorAll('.row')].some(x=>x.innerText.includes('Paker cel'))");
+   js("[..."+two+".querySelectorAll('.row')].find(x=>x.innerText.includes('Paker cel')).click()");expect("[..."+two+".querySelectorAll('.row b')].some(x=>x.textContent==='nowa.txt')");
+   js("[...document.querySelector('.pane').querySelectorAll('.row')].find(x=>x.innerText.includes('paczka.zip')).querySelector('.dots').dispatchEvent(new MouseEvent('click',{bubbles:true}))");
+   js("document.querySelector('#act button').click()");expect("document.querySelector('#dlg').open");js("document.querySelector('#dy').click()");
+   expect("[..."+two+".querySelectorAll('.row b')].some(x=>x.textContent==='paczka.zip')");check(cel.length()>0,"kopia w drugim oknie");
    SystemClock.sleep(800);runOnMainSync(()->{});code=Activity.RESULT_OK;out.putString("stream","\nPHONE_TEST_PASS\n");
   }catch(Throwable e){StringWriter s=new StringWriter();e.printStackTrace(new PrintWriter(s));out.putString("stream","\nPHONE_TEST_FAIL "+s+"\n");}
   finish(code,out);

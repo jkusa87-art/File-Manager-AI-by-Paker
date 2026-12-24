@@ -1,5 +1,5 @@
-## Menedżer plików by Paker 0.11.0
+## Menedżer plików by Paker 0.12.0
 
-Nowa wersja na telefon: widzi wszystkie foldery (także Download i kartę pamięci), ma prosty ekran, kosz, kopiowanie, przenoszenie, ZIP i wyszukiwanie.
+Telefon: wraca drugie okno. Przycisk w pasku pod nazwą otwiera dwa foldery naraz (w pionie jeden nad drugim, w poziomie obok siebie), a „Kopiuj” i „Przenieś” działają od razu do drugiego okna.
 
-New phone version: it sees all folders (Download and the memory card too), with a simple screen, a bin, copy, move, ZIP and search.
+Phone: the second window is back. The button in the bar below the name opens two folders at once (one above the other upright, side by side in landscape), and “Copy” and “Move” go straight to the other window.
