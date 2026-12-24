@@ -1,5 +1,5 @@
-## Menedżer plików by Paker 0.10.3
+## Menedżer plików by Paker 0.10.4
 
-Na telefonie trzymanym bokiem u góry jest jedna cienka belka z logo, nazwą i ustawieniami, a pod nią ekran w dwóch kolumnach. Dolny pasek jest cieńszy i sięga krawędzi ekranu.
+Górna belka i zakładki są niższe, także gdy telefon trzymasz pionowo. Bokiem ekran jest w dwóch kolumnach, a tło sięga krawędzi.
 
-On a phone held sideways there is one slim bar with the logo, name and settings at the top, and the screen below it is split into two columns. The bottom bar is thinner and reaches the screen edges.
+The top bar and tabs are lower, also when you hold the phone upright. Sideways the screen has two columns and the background reaches the edges.
