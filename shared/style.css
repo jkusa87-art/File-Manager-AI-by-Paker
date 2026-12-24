@@ -62,3 +62,16 @@ main>aside,main>section:not(.toolbar){flex:none}
 @media(max-width:700px){.pane-path{flex-wrap:nowrap;max-height:none;overflow-x:auto}.pane .pane-path button{flex:none;min-height:40px}}
 
 #ai[hidden],#taskRecommend[hidden]{display:none}
+/* >>> telefon trzymany bokiem – standard Paker, wspolne/poziom.py */
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 560px) {
+  header { height: 44px !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; padding-left: 10px !important; flex-wrap: nowrap !important; gap: 9px; align-items: center; }
+  header img.logo { width: 30px !important; height: 30px !important; flex: none; }
+  header h1 { font-size: 15px !important; line-height: 1.2 !important; margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header small, header .brand p { font-size: 11px !important; line-height: 1.2 !important; margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header > div:not(.sp):not(#paker-bar) { min-width: 0; }
+  .foot { display: none !important; }
+  header .brand { gap: 9px !important; } header .logo, header .logo img { width: 30px !important; height: 30px !important; }
+  main { display: grid !important; grid-template-columns: 200px minmax(0, 1fr); gap: 0 10px; padding: 8px 10px !important; overflow: hidden !important; grid-auto-rows: min-content; }
+  main > * { grid-column: 1; margin: 0 0 8px !important; min-width: 0; } main > .toolbar { display: flex; flex-wrap: wrap; gap: 6px; } main > .toolbar .gap { display: none; } main > #panes { grid-column: 2; grid-row: 1 / 30; height: calc(100dvh - 94px); margin: 0 !important; overflow: auto; }
+}
+/* <<< telefon trzymany bokiem */
