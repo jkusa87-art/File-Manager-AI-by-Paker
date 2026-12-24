@@ -7,7 +7,6 @@ test('Paker Manager is the only update channel, with no second Electron update f
 });
 test('Jeden numer wersji w programie, instalatorze i na Androidzie',()=>{
  const read=p=>fs.readFileSync(path.resolve(__dirname,'..',p),'utf8'),v=require('../package.json').version,[a,b,c]=v.split('.').map(Number);
- assert.ok(read('shared/index.html').includes(`<small>${v}</small>`));
  assert.ok(read('desktop/ui/app.js').includes(`'${v}'`));
  assert.ok(read('installer/filemanager.nsi').includes(`!define VERSION "${v}"`));
  assert.ok(read('android/app/build.gradle').includes(`versionName '${v}'`));

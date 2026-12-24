@@ -5,15 +5,19 @@ android {
  defaultConfig {
   applicationId 'io.github.jkusa87art.filemanager'
   minSdk 26
-  testInstrumentationRunner 'io.github.jkusa87art.filemanager.PackSmoke'
+  testInstrumentationRunner 'io.github.jkusa87art.filemanager.PhoneTest'
   targetSdk 35
-  versionCode 1004
-  versionName '0.10.4'
+  versionCode 1100
+  versionName '0.11.0'
  }
  signingConfigs { paker { // wspólny klucz rodziny Paker, w GitHub Actions z sekretów
   def ks = System.getenv('PAKER_KS_FILE')
   if (ks) { storeFile file(ks); storePassword System.getenv('PAKER_KS_PASS'); keyAlias 'paker'; keyPassword System.getenv('PAKER_KS_PASS') }
  } }
  buildTypes { release { minifyEnabled false; signingConfig(System.getenv('PAKER_KS_FILE') ? signingConfigs.paker : signingConfigs.debug) } }
- sourceSets { main { assets.srcDirs = ['../../shared'] } }
+ sourceSets { main { assets.srcDirs = ['../../phone', "$buildDir/paker"] } }
 }
+// wspólne pliki Paker: ikona, okno ustawień i dolna belka
+def wspolne = tasks.register('pakerAssets', Copy) { from '../../shared'; into "$buildDir/paker" }
+tasks.named('preBuild') { dependsOn wspolne }
+tasks.configureEach { if (it.name ==~ /(merge|package|compress|generate).*Assets|.*[Ll]int.*/) dependsOn(wspolne) }

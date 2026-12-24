@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Gotowy APK na emulatorze: instalacja, start okna, zapis zestawu przez systemowe okno.
+# Gotowy APK na emulatorze: start bez zgody, zgoda na pliki, operacje na prawdziwych plikach, zrzuty ekranu.
 set -euo pipefail
 app=io.github.jkusa87art.filemanager
 apk=android/app/build/outputs/apk
+shot(){ mkdir -p shots; adb exec-out screencap -p > "shots/$1.png"; echo "ZRZUT $1"; base64 -w 200 "shots/$1.png"; echo KONIEC; }
 adb install "$apk/debug/app-debug.apk"
 adb shell dumpsys package "$app" | grep -F "versionName=$(node -p "require('./package.json').version")"
-adb shell am start -W -n "$app/.MainActivity"; sleep 8
-mkdir -p shots; adb exec-out screencap -p > shots/android.png
-echo ZRZUT; base64 -w 200 shots/android.png; echo KONIEC
+adb shell am start -W -n "$app/.MainActivity"; sleep 9; shot zgoda
 adb shell pidof "$app"
 adb shell am force-stop "$app"
+adb shell appops set "$app" MANAGE_EXTERNAL_STORAGE allow
 adb install -t "$apk/androidTest/debug/app-debug-androidTest.apk"
-adb shell am instrument -w "$app.test/$app.PackSmoke" | tee "$RUNNER_TEMP/pack-test.log"
-grep -F 'PACK_SMOKE_PASS' "$RUNNER_TEMP/pack-test.log"
-adb exec-out cat /sdcard/Download/Paker.pakerpack.json > "$RUNNER_TEMP/pack.json"
-printf '%s' '{"format":1,"apps":["office"]}' | cmp - "$RUNNER_TEMP/pack.json"
+adb shell am instrument -w "$app.test/$app.PhoneTest" | tee "$RUNNER_TEMP/phone.log"
+grep -F 'PHONE_TEST_PASS' "$RUNNER_TEMP/phone.log"
+adb shell am start -W -n "$app/.MainActivity"; sleep 6; shot start
+adb shell wm user-rotation lock 1 || true; sleep 4; shot bokiem
 echo 'PASS: Android'

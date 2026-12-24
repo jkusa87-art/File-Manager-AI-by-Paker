@@ -2,32 +2,24 @@ package io.github.jkusa87art.filemanager;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.database.Cursor;
+import android.content.ClipData;
 import android.net.Uri;
 import android.os.Bundle;
-import android.provider.DocumentsContract;
 import android.webkit.*;
 import android.view.View;
 import org.json.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.io.*;
-import java.security.MessageDigest;
 
 public class MainActivity extends Activity {
  private WebView web;
- private final ExecutorService worker=Executors.newSingleThreadExecutor();
- private final Map<String,Doc> docs=new ConcurrentHashMap<>();
- private String pickRequest;
+ private Files files;
+ // osobny wątek dla długich operacji, żeby podczas kopiowania dało się dalej przeglądać foldery
+ private final ExecutorService work=Executors.newSingleThreadExecutor(),quick=Executors.newFixedThreadPool(3);
  private static final String HOME="file:///android_asset/index.html";
- private static final String DIR=DocumentsContract.Document.MIME_TYPE_DIR;
- private static class Doc {
-  final Uri tree,uri; final String name,mime;
-  Doc(Uri tree,Uri uri,String name,String mime){this.tree=tree;this.uri=uri;this.name=name;this.mime=mime;}
-  boolean folder(){return DIR.equals(mime);}
- }
  @Override public void onCreate(Bundle b){
-  super.onCreate(b);
+  super.onCreate(b);files=new Files(getApplicationContext());
   web=new WebView(this);
   // Android 15 rysuje pod paskami systemowymi: treść odsuwamy od paska stanu, wcięcia i klawiatury.
   android.widget.FrameLayout frame=new android.widget.FrameLayout(this);frame.addView(web);
@@ -48,9 +40,7 @@ public class MainActivity extends Activity {
    @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){if(r.hasGesture())new Links().openUrl(r.getUrl().toString());return true;}
    @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){
     String u=r.getUrl().toString();
-    if(u.equals(HOME)||u.equals("file:///android_asset/catalog.js")||u.equals("file:///android_asset/core.js")||u.equals("file:///android_asset/app.js")||u.equals("file:///android_asset/style.css")
-      ||u.equals("file:///android_asset/paker.png")||u.equals("file:///android_asset/paker-anim.webp")
-      ||u.equals("file:///android_asset/paker-theme.js")||u.equals("file:///android_asset/paker-theme.css")||u.equals("file:///android_asset/paker-ads.js")||u.equals("file:///android_asset/paker-ads.css"))return null;
+    if(u.matches("file:///android_asset/[a-z-]+\\.(html|js|css|png|webp)"))return null;
     return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
    }
   });
@@ -65,175 +55,78 @@ public class MainActivity extends Activity {
    runOnUiThread(()->{try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(android.content.ActivityNotFoundException e){/* brak przeglądarki */}});
   }
  }
- private void reply(String id,boolean ok,Object value){
-  runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())web.evaluateJavascript("window.fileReply("+JSONObject.quote(id)+","+ok+","+JSONObject.wrap(value)+")",null);});
- }
+ private void js(String call){runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())web.evaluateJavascript(call,null);});}
+ private void reply(String id,boolean ok,Object value){js("window.fileReply("+JSONObject.quote(id)+","+ok+","+(value instanceof String?JSONObject.quote((String)value):String.valueOf(JSONObject.wrap(value)))+")");}
  private void back(){web.evaluateJavascript("window.pakerBack()",r->{if(!"true".equals(r))finish();});}
  @Override public void onBackPressed(){back();}
- private String save(Doc d){String id=UUID.randomUUID().toString();docs.put(id,d);return id;}
- private Doc get(String id,boolean folder)throws IOException{Doc d=docs.get(id);if(d==null||d.folder()!=folder)throw new IOException("invalid handle");return d;}
- private JSONObject json(Doc d,long size,long date)throws JSONException{return new JSONObject().put("id",save(d)).put("name",d.name).put("kind",d.folder()?"folder":"file").put("size",size).put("modified",date);}
- private static boolean nameOk(String n){return n!=null&&!n.isEmpty()&&n.length()<=180&&n.equals(n.trim())&&!n.endsWith(".")&&!n.matches("(?i)^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])(?:\\..*)?$")&&!n.matches("(?s).*[\\\\/:*?\"<>|\\x00-\\x1f].*");}
- private Doc root(Uri tree)throws Exception{
-  Uri uri=DocumentsContract.buildDocumentUriUsingTree(tree,DocumentsContract.getTreeDocumentId(tree));
-  try(Cursor c=getContentResolver().query(uri,new String[]{DocumentsContract.Document.COLUMN_DISPLAY_NAME,DocumentsContract.Document.COLUMN_MIME_TYPE},null,null,null)){
-   if(c==null||!c.moveToFirst()||!DIR.equals(c.getString(1)))throw new IOException("invalid folder");
-   return new Doc(tree,uri,c.getString(0),DIR);
-  }
+ @Override protected void onResume(){super.onResume();if(web!=null)js("window.fileState&&window.fileState("+granted()+")");}
+
+ /* ---------- zgoda na pliki ---------- */
+ private boolean granted(){
+  if(android.os.Build.VERSION.SDK_INT>=30)return android.os.Environment.isExternalStorageManager();
+  return checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)==android.content.pm.PackageManager.PERMISSION_GRANTED;
  }
- private JSONArray list(Doc d)throws Exception{
-  Uri children=DocumentsContract.buildChildDocumentsUriUsingTree(d.tree,DocumentsContract.getDocumentId(d.uri));
-  JSONArray entries=new JSONArray();
-  String[] fields={DocumentsContract.Document.COLUMN_DOCUMENT_ID,DocumentsContract.Document.COLUMN_DISPLAY_NAME,DocumentsContract.Document.COLUMN_MIME_TYPE,DocumentsContract.Document.COLUMN_SIZE,DocumentsContract.Document.COLUMN_LAST_MODIFIED};
-  try(Cursor c=getContentResolver().query(children,fields,null,null,null)){
-   if(c==null)throw new IOException("unavailable folder");
-   while(c.moveToNext()){Uri u=DocumentsContract.buildDocumentUriUsingTree(d.tree,c.getString(0));entries.put(json(new Doc(d.tree,u,c.getString(1),c.getString(2)),c.isNull(3)?-1:c.getLong(3),c.getLong(4)));}
-  }
-  return entries;
+ private void askAccess(){
+  if(android.os.Build.VERSION.SDK_INT<30){requestPermissions(new String[]{android.Manifest.permission.READ_EXTERNAL_STORAGE,android.Manifest.permission.WRITE_EXTERNAL_STORAGE},3);return;}
+  try{startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,Uri.parse("package:"+getPackageName())));}
+  catch(android.content.ActivityNotFoundException e){try{startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));}catch(android.content.ActivityNotFoundException x){/* telefon bez tego ekranu */}}
  }
- private void ensureFree(Doc folder,String name)throws Exception{
-  if(!nameOk(name))throw new IOException("invalid name");
-  JSONArray a=list(folder);for(int i=0;i<a.length();i++)if(name.equalsIgnoreCase(a.getJSONObject(i).getString("name")))throw new IOException("already exists");
+ @Override public void onRequestPermissionsResult(int code,String[] p,int[] r){super.onRequestPermissionsResult(code,p,r);js("window.fileState&&window.fileState("+granted()+")");}
+
+ private void open(File f)throws Exception{
+  Uri u=OpenProvider.uri(this,f);Intent i=new Intent(Intent.ACTION_VIEW).setDataAndType(u,OpenProvider.mime(f.getName())).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+  startActivity(i);
  }
- private String displayName(Uri uri)throws IOException{
-  try(Cursor c=getContentResolver().query(uri,new String[]{DocumentsContract.Document.COLUMN_DISPLAY_NAME},null,null,null)){
-   if(c==null||!c.moveToFirst())throw new IOException("missing document");
-   return c.getString(0);
-  }
+ private void share(JSONArray paths)throws Exception{
+  ArrayList<Uri> all=new ArrayList<>();String type=null;
+  for(int i=0;i<paths.length();i++){File f=files.at(paths.getString(i));if(!f.isFile())throw new Files.Fail("path");all.add(OpenProvider.uri(this,f));String m=OpenProvider.mime(f.getName());type=type==null||type.equals(m)?m:"*/*";}
+  if(all.isEmpty())throw new Files.Fail("path");
+  Intent i=new Intent(all.size()==1?Intent.ACTION_SEND:Intent.ACTION_SEND_MULTIPLE).setType(type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+  if(all.size()==1)i.putExtra(Intent.EXTRA_STREAM,all.get(0));else i.putParcelableArrayListExtra(Intent.EXTRA_STREAM,all);
+  ClipData clip=ClipData.newRawUri("",all.get(0));for(int n=1;n<all.size();n++)clip.addItem(new ClipData.Item(all.get(n)));i.setClipData(clip);
+  startActivity(Intent.createChooser(i,null));
  }
- private byte[] digest(Uri uri)throws Exception{
-  MessageDigest hash=MessageDigest.getInstance("SHA-256");
-  try(InputStream in=getContentResolver().openInputStream(uri)){
-   if(in==null)throw new IOException("stream unavailable");
-   byte[] buf=new byte[65536];int n;while((n=in.read(buf))!=-1)hash.update(buf,0,n);
-  }
-  return hash.digest();
- }
- private long[] metadata(Doc d)throws IOException{
-  String[] fields={DocumentsContract.Document.COLUMN_DISPLAY_NAME,DocumentsContract.Document.COLUMN_SIZE,DocumentsContract.Document.COLUMN_LAST_MODIFIED};
-  try(Cursor c=getContentResolver().query(d.uri,fields,null,null,null)){
-   if(c==null||!c.moveToFirst()||!d.name.equals(c.getString(0))||c.isNull(1)||c.isNull(2))throw new IOException("unknown or changed document");
-   return new long[]{c.getLong(1),c.getLong(2)};
-  }
- }
- private JSONObject preview(Doc d)throws Exception{
-  String name=d.name.toLowerCase(Locale.ROOT);
-  int limit=name.matches(".*\\.(txt|log|csv|tsv|md|json|xml|ini|cfg|yaml|yml|html|htm)")?262144:name.matches(".*\\.(png|jpg|jpeg)")?1048576:0;
-  long[] before=metadata(d);if(limit==0||before[0]<0||before[0]>limit)throw new IOException("preview limit or type");
-  ByteArrayOutputStream out=new ByteArrayOutputStream((int)before[0]);
-  try(InputStream in=getContentResolver().openInputStream(d.uri)){
-   if(in==null)throw new IOException("stream unavailable");
-   byte[] buf=new byte[16384];int n;while((n=in.read(buf))!=-1){if(out.size()+n>before[0])throw new IOException("document changed");out.write(buf,0,n);}
-  }
-  if(out.size()!=before[0]||!Arrays.equals(before,metadata(d)))throw new IOException("document changed");
-  return new JSONObject().put("bytes",out.size()).put("base64",android.util.Base64.encodeToString(out.toByteArray(),android.util.Base64.NO_WRAP));
- }
- private JSONObject hash(Doc d)throws Exception{
-  long[] before=metadata(d);long limit=256L*1024*1024;
-  if(before[0]<0||before[0]>limit)throw new IOException("hash limit");
-  MessageDigest hash=MessageDigest.getInstance("SHA-256");long bytes=0;
-  try(InputStream in=getContentResolver().openInputStream(d.uri)){
-   if(in==null)throw new IOException("stream unavailable");
-   byte[] buf=new byte[65536];int n;while((n=in.read(buf))!=-1){bytes+=n;if(bytes>limit||bytes>before[0])throw new IOException("changed document");hash.update(buf,0,n);}
-  }
-  if(bytes!=before[0]||!Arrays.equals(before,metadata(d)))throw new IOException("document changed");
-  StringBuilder hex=new StringBuilder();for(byte b:hash.digest())hex.append(String.format(Locale.ROOT,"%02x",b&255));
-  return new JSONObject().put("sha256",hex.toString()).put("bytes",bytes);
- }
- private JSONObject copy(Doc src,Doc dst)throws Exception{
-  if(!src.name.equals(displayName(src.uri)))throw new IOException("source changed");
-  ensureFree(dst,src.name);
-  byte[] expected=digest(src.uri);
-  ensureFree(dst,src.name);
-  Uri out=DocumentsContract.createDocument(getContentResolver(),dst.uri,src.mime,src.name);
-  if(out==null||out.equals(src.uri)||!src.name.equals(displayName(out)))throw new IOException("unexpected target; inspect destination");
-  // No automatic cleanup of unverifiable paths; preserve original.
-  try(InputStream in=getContentResolver().openInputStream(src.uri);OutputStream os=getContentResolver().openOutputStream(out,"w")){
-   if(in==null||os==null)throw new IOException("stream unavailable");byte[] buf=new byte[65536];int n;while((n=in.read(buf))!=-1)os.write(buf,0,n);
-  }
-  if(!MessageDigest.isEqual(expected,digest(out))||!MessageDigest.isEqual(expected,digest(src.uri)))throw new IOException("copy unverified; inspect destination");
-  return new JSONObject().put("status","success");
- }
- private String packRequest;
- private byte[] pendingPack;
- private static final Set<String> PACK_APPS=Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-  "pdf-reader", "pdf-editor", "office", "print-to-pdf", "photo", "paker", "hardcheck", "battery-info", "wifi-scanner", "backup", "phone-backup", "recorder", "video", "radio", "monitor", "speedtest", "iptv"
- )));
- // Rebuild the exact wire format from known catalogue IDs. No supplied file names or URLs.
- private static byte[] validatePack(String args)throws Exception{
-  JSONArray values=new JSONArray(args);
-  if(values.length()!=1||!(values.get(0) instanceof String))throw new IOException();
-  String payload=values.getString(0);
-  JSONObject pack=new JSONObject(payload);
-  JSONArray ids=pack.getJSONArray("apps");
-  if(ids.length()==0||ids.length()>PACK_APPS.size())throw new IOException();
-  Set<String> seen=new HashSet<>();
-  StringBuilder clean=new StringBuilder("{\"format\":1,\"apps\":[");
-  for(int i=0;i<ids.length();i++){
-   Object value=ids.get(i);
-   if(!(value instanceof String)||!PACK_APPS.contains(value)||!seen.add((String)value))throw new IOException();
-   if(i>0)clean.append(',');
-   clean.append(JSONObject.quote((String)value));
-  }
-  clean.append("]}");
-  if(!payload.equals(clean.toString()))throw new IOException();
-  return payload.getBytes(java.nio.charset.StandardCharsets.UTF_8);
- }
- private void choosePack(String id,String args){
-  if(pickRequest!=null||packRequest!=null){reply(id,false,null);return;}
-  try{
-   byte[] verified=validatePack(args);
-   Intent create=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-     .setType("application/json").putExtra(Intent.EXTRA_LOCAL_ONLY,true).putExtra(Intent.EXTRA_TITLE,"Paker.pakerpack.json");
-   pendingPack=verified;packRequest=id;
-   startActivityForResult(create,2);
-  }catch(Exception e){packRequest=null;pendingPack=null;reply(id,false,null);}
- }
- private void finishPack(int result,Intent data){
-  final String id=packRequest;final byte[] bytes=pendingPack;packRequest=null;pendingPack=null;
-  if(id==null||bytes==null)return;
-  if(result==RESULT_CANCELED){reply(id,true,JSONObject.NULL);return;}
-  final Uri dest=data==null?null:data.getData();
-  if(result!=RESULT_OK||dest==null||!"content".equals(dest.getScheme())){reply(id,false,null);return;}
-  worker.submit(()->{try{
-   // DocumentsUI may add a numeric suffix before .json for a duplicate.
-   if(!displayName(dest).toLowerCase(Locale.ROOT).matches(".+\\.pakerpack(?: ?\\([0-9]+\\))?\\.json"))throw new IOException();
-   try(OutputStream os=getContentResolver().openOutputStream(dest,"w")){
-    if(os==null)throw new IOException();
-    os.write(bytes);
-   }
-   try(InputStream in=getContentResolver().openInputStream(dest)){
-    if(in==null)throw new IOException();
-    for(byte b:bytes)if(in.read()!=(b&255))throw new IOException();
-    if(in.read()!=-1)throw new IOException();
-   }
-   reply(id,true,new JSONObject().put("status","saved"));
-  }catch(Exception e){reply(id,false,null);}});
- }
+
  private class Bridge {
+  @JavascriptInterface public String version(){try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception e){return "";}}
+  @JavascriptInterface public boolean granted(){return MainActivity.this.granted();}
+  @JavascriptInterface public void access(){runOnUiThread(MainActivity.this::askAccess);}
+  /** Kolor pasków systemu idzie za trybem jasny / ciemny wybranym w programie. */
+  @JavascriptInterface public void theme(boolean dark){runOnUiThread(()->{
+   ((View)web.getParent()).setBackgroundColor(dark?0xFF19232F:0xFFFFFFFF);
+   if(android.os.Build.VERSION.SDK_INT>=30&&getWindow().getInsetsController()!=null){int m=android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;getWindow().getInsetsController().setSystemBarsAppearance(dark?0:m,m);}
+  });}
+  @JavascriptInterface public void stop(){files.stop=true;}
   @JavascriptInterface public void request(String id,String method,String args){
-   if(id==null||!id.matches("[0-9]{1,12}")||args==null||args.length()>4096)return;
-   if("savePack".equals(method)){runOnUiThread(()->choosePack(id,args));return;}
-   if("pick".equals(method)){runOnUiThread(()->{if(pickRequest!=null||packRequest!=null){reply(id,false,null);return;}pickRequest=id;try{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);startActivityForResult(i,1);}catch(Exception e){pickRequest=null;reply(id,false,null);}});return;}
-   worker.submit(()->{try{
-    JSONArray a=new JSONArray(args);Object result;
+   if(id==null||!id.matches("[0-9]{1,12}")||method==null||args==null)return;
+   boolean slow=method.matches("transfer|zip|unzip|search|remove|restore|erase");
+   (slow?work:quick).submit(()->{try{
+    if(!MainActivity.this.granted())throw new Files.Fail("access");
+    JSONArray a=new JSONArray(args);Object r;Files.Tell tell=(n,d,t)->js("window.fileStep("+JSONObject.quote(n)+","+d+","+t+")");
     switch(method){
-     case "list": if(a.length()!=1)throw new IOException();result=list(get(a.getString(0),true));break;
-     case "mkdir": if(a.length()!=2)throw new IOException();Doc d=get(a.getString(0),true);String n=a.getString(1);ensureFree(d,n);if(DocumentsContract.createDocument(getContentResolver(),d.uri,DIR,n)==null)throw new IOException();result=true;break;
-     case "preview": if(a.length()!=1)throw new IOException();result=preview(get(a.getString(0),false));break;
-     case "hash": if(a.length()!=1)throw new IOException();result=hash(get(a.getString(0),false));break;
-     case "copy": if(a.length()!=2)throw new IOException();result=copy(get(a.getString(0),false),get(a.getString(1),true));break;
-     default: throw new IOException("unknown action");
-    }reply(id,true,result);
-   }catch(Exception e){reply(id,false,null);}});
+     case "places": r=files.places();break;
+     case "list": r=files.list(a.getString(0));break;
+     case "size": r=files.size(a.getJSONArray(0));break;
+     case "thumb": r=files.thumb(a.getString(0));break;
+     case "search": r=files.search(a.getString(0),a.getString(1),tell);break;
+     case "mkdir": r=files.mkdir(a.getString(0),a.getString(1));break;
+     case "rename": r=files.rename(a.getString(0),a.getString(1));break;
+     case "transfer": r=files.transfer(a.getJSONArray(0),a.getString(1),a.getBoolean(2),tell);break;
+     case "remove": r=files.remove(a.getJSONArray(0));break;
+     case "trash": r=files.trash();break;
+     case "restore": r=files.restore(a.getJSONArray(0));break;
+     case "erase": r=files.erase(a.getJSONArray(0));break;
+     case "zip": r=files.zip(a.getJSONArray(0),a.getString(1),a.getString(2),tell);break;
+     case "unzip": r=files.unzip(a.getString(0),tell);break;
+     case "open": open(files.at(a.getString(0)));r=true;break;
+     case "share": share(a.getJSONArray(0));r=true;break;
+     default: throw new Files.Fail("path");
+    }
+    reply(id,true,r);
+   }catch(Files.Fail e){reply(id,false,e.getMessage());}
+   catch(android.content.ActivityNotFoundException e){reply(id,false,"noapp");}
+   catch(Exception|OutOfMemoryError e){android.util.Log.w("PakerFiles",method,e);reply(id,false,String.valueOf(e.getMessage()).contains("ENOSPC")?"space":"error");}});
   }
  }
- @Override protected void onActivityResult(int request,int result,Intent data){
-  super.onActivityResult(request,result,data);
-  if(request==2){finishPack(result,data);return;}
-  if(request!=1||pickRequest==null)return;String id=pickRequest;pickRequest=null;
-  if(result!=RESULT_OK||data==null||data.getData()==null){reply(id,true,JSONObject.NULL);return;}
-  Uri tree=data.getData();worker.submit(()->{try{reply(id,true,json(root(tree),0,0));}catch(Exception e){reply(id,false,null);}});
- }
- @Override protected void onDestroy(){packRequest=null;pendingPack=null;worker.shutdownNow();web.removeJavascriptInterface("AndroidFiles");web.destroy();super.onDestroy();}
+ @Override protected void onDestroy(){files.stop=true;work.shutdown();quick.shutdownNow();web.removeJavascriptInterface("AndroidFiles");web.destroy();super.onDestroy();}
 }

@@ -1,5 +1,5 @@
-## Menedżer plików by Paker 0.10.4
+## Menedżer plików by Paker 0.11.0
 
-Górna belka i zakładki są niższe, także gdy telefon trzymasz pionowo. Bokiem ekran jest w dwóch kolumnach, a tło sięga krawędzi.
+Nowa wersja na telefon: widzi wszystkie foldery (także Download i kartę pamięci), ma prosty ekran, kosz, kopiowanie, przenoszenie, ZIP i wyszukiwanie.
 
-The top bar and tabs are lower, also when you hold the phone upright. Sideways the screen has two columns and the background reaches the edges.
+New phone version: it sees all folders (Download and the memory card too), with a simple screen, a bin, copy, move, ZIP and search.

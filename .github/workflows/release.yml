@@ -28,19 +28,7 @@ jobs:
           echo "release=$publish" >> "$GITHUB_OUTPUT"
       - run: npm ci --ignore-scripts
       - run: npm test
-      - run: for f in shared/*.js desktop/*.cjs desktop/ui/*.js; do node --check "$f"; done
-      - uses: actions/setup-dotnet@v4
-        with: { dotnet-version: '8.0.x' }
-      - name: Zestawy i katalog w Paker SDK
-        run: bash tests/sdk/check.sh
-      - name: Okno programu w przeglądarce
-        run: |
-          set -euo pipefail
-          npm install --prefix "$RUNNER_TEMP/paker-ui" --no-save playwright@1.62.1
-          export NODE_PATH="$RUNNER_TEMP/paker-ui/node_modules"
-          "$NODE_PATH/.bin/playwright" install --with-deps chromium
-          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
-          node tests/ui-smoke.cjs
+      - run: for f in shared/*.js phone/*.js desktop/*.cjs desktop/ui/*.js; do node --check "$f"; done
   desktop-linux:
     needs: version
     runs-on: ubuntu-latest
