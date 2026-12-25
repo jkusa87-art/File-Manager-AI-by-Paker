@@ -33,10 +33,10 @@
   const other = () => panes[A === panes[0] ? 1 : 0];
   const PLACE = { phone: ['phone', 'Pamięć telefonu'], card: ['card', 'Karta pamięci'], download: ['down', 'Pobrane'], camera: ['cam', 'Aparat'], pictures: ['pic', 'Obrazy'], movies: ['video', 'Filmy'], music: ['music', 'Muzyka'], documents: ['text', 'Dokumenty'], cloud: ['cloud', 'Chmura'] };
   const inCloud = p => typeof p === 'string' && p.startsWith('chmura:/');
-  const pname = p => p.kind === 'cloud' ? p.name : T(PLACE[p.kind][1]) + (p.name ? ' ' + p.name : ''), BIN = ':kosz';
+  const pname = p => p.kind === 'cloud' ? p.name : T(PLACE[p.kind][1]) + (p.name ? ' ' + p.name : ''), BIN = ':kosz', CLOUD = ':chmury';
   const pathOf = (e, s = A) => e.p || s.where + '/' + e.n, picked = () => A.shown.filter(e => A.sel.has(pathOf(e)));
-  const isRoot = p => places.some(x => x.path === p && (x.total != null || x.kind === 'cloud')), upper = p => p === BIN || isRoot(p) ? null : p.slice(0, p.lastIndexOf('/'));
-  const label = p => { if (p === null) return N.granted() ? T('Pamięć telefonu') : ''; if (p === BIN) return T('Kosz'); const r = places.find(x => x.path === p); return r ? pname(r) : p.split('/').pop(); };
+  const isRoot = p => places.some(x => x.path === p && (x.total != null || x.kind === 'cloud')), upper = p => p === BIN || p === CLOUD ? null : isRoot(p) ? (inCloud(p) ? CLOUD : null) : p.slice(0, p.lastIndexOf('/'));
+  const label = p => { if (p === null) return N.granted() ? T('Pamięć telefonu') : ''; if (p === BIN) return T('Kosz'); if (p === CLOUD) return T('Chmury'); const r = places.find(x => x.path === p); return r ? pname(r) : p.split('/').pop(); };
   const rootOf = p => places.filter(x => /^(phone|card|cloud)$/.test(x.kind)).find(r => p === r.path || p.startsWith(r.path + '/'));
 
   /* ---------- ekrany ---------- */
@@ -45,14 +45,17 @@
     closeMenu(); if (!keep) { s.found = s.q = null; }
     let l;
     try {
-      if (path === null) { places = await api('places'); l = []; } else l = path === BIN ? await api('trash') : await api('list', path);
+      if (path === null || path === CLOUD) { places = await api('places'); l = []; } else l = path === BIN ? await api('trash') : await api('list', path);
     } catch (e) {
       if (my !== s.turn) return false;
       if (keep && path !== null) { s.found = s.q = null; return go(upper(path), true, s); } // folder zniknął, na przykład po przeniesieniu
       fail(e); return false;
     }
     if (my !== s.turn) return false;
-    const same = s.where === path; s.where = path; s.items = l; if (!keep || !same) s.sel.clear(); render(s); s.view.scrollTop = same || keep ? s.scrolls.get(path) || 0 : 0; return true;
+    const same = s.where === path, from = s.where; s.where = path; s.items = l; if (!keep || !same) s.sel.clear(); render(s); s.view.scrollTop = same || keep ? s.scrolls.get(path) || 0 : 0;
+    /* pilot: w nowym folderze zaznaczony jest pierwszy element, a po powrocie folder, z którego się wyszło */
+    if (!same && !keep && window.PakerPilot?.active()) { const r = [...s.view.querySelectorAll('.row,.tile,.disk')], f = r.find(b => b.dataset.p && b.dataset.p === from) || r[0]; if (f) window.PakerPilot.focus(f); }
+    return true;
   }
   const again = (s = A) => s.found ? search(s.q, s) : go(s.where, true, s);
   /* dotknięcie okna robi je czynnym; wiersze zostają na miejscu */
@@ -81,7 +84,7 @@
   }
   function render(s = A) {
     const v = s.view; v.replaceChildren(); s.feed?.disconnect(); bars();
-    if (s.where === null) { home(v, s); return; }
+    if (s.where === null) { home(v, s); return; } if (s.where === CLOUD) { clouds(v, s); return; }
     const l = s.shown = s.found || order(s.items, s.where);
     if (!l.length) { v.append(el('p', 'empty', T(s.found ? 'Znaleziono: {0}' : s.where === BIN ? 'Kosz jest pusty.' : 'Ten folder jest pusty.', 0))); return; }
     let i = 0; const end = el('div'), add = () => { const f = document.createDocumentFragment(); for (const stop = Math.min(l.length, i + 120); i < stop; i++) f.append(row(l[i], s)); end.before(f); if (i >= l.length) feed.disconnect(); };
@@ -95,14 +98,14 @@
   function home(v, s) {
     if (!N.granted()) { if (s !== A) return; const y = el('button', 'pri', T('Zezwól')); y.onclick = () => N.access(); v.append(el('div', 'ask', ico('dir', 56), el('h2', '', T('Zezwól na dostęp do plików')), el('p', '', T('Android pokaże ustawienie. Włącz w nim ten program i wróć tutaj. Pliki zostają w telefonie, dopóki nie skopiujesz ich do chmury.')), y)); return; }
     v.append(el('div', 'disks', ...places.filter(p => p.total != null).map(p => disk(p, s))));
-    const t = el('div', 'tiles'); for (const p of places.filter(q => q.total == null)) { const b = el('button', 'tile', ico(PLACE[p.kind][0], 28), el('span', '', pname(p))); b.onclick = () => go(p.path, false, s); if (p.kind === 'cloud') b.oncontextmenu = v => { v.preventDefault(); forget(p); }; t.append(b); }
-    const c = el('button', 'tile', ico('cloudadd', 28), el('span', '', T('Dodaj chmurę'))); c.onclick = addCloud; t.append(c);
+    const t = el('div', 'tiles'); for (const p of places.filter(q => q.total == null && q.kind !== 'cloud')) { const b = el('button', 'tile', ico(PLACE[p.kind][0], 28), el('span', '', pname(p))); b.onclick = () => go(p.path, false, s); t.append(b); }
+    const c = el('button', 'tile', ico('cloud', 28), el('span', '', T('Chmury'))); c.onclick = () => go(CLOUD, false, s); t.append(c);
     const k = el('button', 'tile', ico('bin', 28), el('span', '', T('Kosz'))); k.onclick = () => go(BIN, false, s); t.append(k); v.append(t);
   }
   function side() {
     const where = A.where, s = $('#side'); s.replaceChildren(); if (!N.granted()) { s.hidden = true; return; } s.hidden = false;
     const best = places.filter(p => where && where !== BIN && (where === p.path || where.startsWith(p.path + '/'))).sort((a, b) => b.path.length - a.path.length)[0];
-    for (const p of [...places, { kind: 'bin' }]) { const bin = p.kind === 'bin', b = el('button', (bin ? where === BIN : p === best) ? 'on' : '', ico(bin ? 'bin' : PLACE[p.kind][0]), el('span', '', bin ? T('Kosz') : pname(p))); b.onclick = () => go(bin ? BIN : p.path); s.append(b); }
+    for (const p of [...places.filter(q => q.kind !== 'cloud'), { kind: 'cloud', path: CLOUD, name: T('Chmury') }, { kind: 'bin' }]) { const bin = p.kind === 'bin', b = el('button', (bin ? where === BIN : p.path === CLOUD ? where === CLOUD || inCloud(where) : p === best) ? 'on' : '', ico(bin ? 'bin' : PLACE[p.kind][0]), el('span', '', bin ? T('Kosz') : pname(p))); b.onclick = () => go(bin ? BIN : p.path); s.append(b); }
   }
   function bars() {
     side(); const where = A.where, sel = A.sel, c = $('#crumbs'), n = sel.size; c.replaceChildren();
@@ -110,12 +113,12 @@
     for (const s of panes) { s.box.classList.toggle('now', s === A); s.up.disabled = s.where === null; s.name.textContent = label(s.where); s.count.textContent = s.sel.size || ''; s.count.hidden = !s.sel.size; }
     if (n) c.append(el('button', '', T('Zaznaczone: {0}', n)));
     else if (where === null) c.append(el('button', '', N.granted() ? T('Pamięć telefonu') : T('Zezwól na dostęp do plików')));
-    else if (where === BIN) c.append(el('button', '', T('Kosz')));
-    else { const r = rootOf(where), parts = r ? where.slice(r.path.length).split('/').filter(Boolean) : []; const step = (t, p) => { const b = el('button', '', t); b.onclick = () => go(p); return b; }; if (r) c.append(step(pname(r), r.path)); parts.forEach((t, i) => c.append(el('i', '', '›'), step(t, r.path + '/' + parts.slice(0, i + 1).join('/')))); c.scrollLeft = 1e6; }
-    $('#home').replaceChildren(ico(n ? 'x' : 'home')); $('#find').hidden = $('#more').hidden = where === null || !N.granted(); if (where === BIN) $('#find').hidden = true;
+    else if (where === BIN || where === CLOUD) c.append(el('button', '', label(where)));
+    else { const r = rootOf(where), parts = r ? where.slice(r.path.length).split('/').filter(Boolean) : []; const step = (t, p) => { const b = el('button', '', t); b.onclick = () => go(p); return b; }; if (r && inCloud(r.path)) c.append(step(T('Chmury'), CLOUD), el('i', '', '›')); if (r) c.append(step(pname(r), r.path)); parts.forEach((t, i) => c.append(el('i', '', '›'), step(t, r.path + '/' + parts.slice(0, i + 1).join('/')))); c.scrollLeft = 1e6; }
+    $('#home').replaceChildren(ico(n ? 'x' : 'home')); $('#find').hidden = $('#more').hidden = where === null || where === CLOUD || !N.granted(); if (where === BIN) $('#find').hidden = true;
     $('#two').hidden = !N.granted(); const big = where === null && !dual; $('#two').classList.toggle('big', big); $('#two').replaceChildren(ico('two'), ...(big ? [T('Drugie okno')] : [])); $('#two').setAttribute('aria-pressed', dual);
     const a = $('#act'); a.replaceChildren(); a.hidden = !n; if (n) for (const [i, t, f] of actions()) { const b = el('button', '', ico(i), el('span', '', T(t))); b.onclick = f; a.append(b); }
-    const free = clip && !n && !busy; $('#clip').hidden = !free; if (free) { $('#ct').textContent = clip.paths.length === 1 ? clip.paths[0].split('/').pop() : T('Elementy: {0}', clip.paths.length); $('#cp').textContent = T(clip.move ? 'Przenieś tutaj' : 'Skopiuj tutaj'); $('#cp').hidden = where === null || where === BIN; }
+    const free = clip && !n && !busy; $('#clip').hidden = !free; if (free) { $('#ct').textContent = clip.paths.length === 1 ? clip.paths[0].split('/').pop() : T('Elementy: {0}', clip.paths.length); $('#cp').textContent = T(clip.move ? 'Przenieś tutaj' : 'Skopiuj tutaj'); $('#cp').hidden = where === null || where === BIN || where === CLOUD; }
   }
 
   /* ---------- co można zrobić ---------- */
@@ -128,7 +131,7 @@
   /* przy dwóch oknach kopiowanie idzie od razu do drugiego okna, jak w Total Commanderze */
   async function cut(move) {
     const s = A, paths = [...s.sel], to = dual ? other().where : null;
-    if (to === null || to === BIN || to === s.where) { clip = { paths, move }; s.sel.clear(); paint(s); return; }
+    if (to === null || to === BIN || to === CLOUD || to === s.where) { clip = { paths, move }; s.sel.clear(); paint(s); return; }
     if (await ask(T(move ? 'Przenieść do drugiego okna?' : 'Skopiować do drugiego okna?'), (paths.length === 1 ? paths[0].split('/').pop() : T('Elementy: {0}', paths.length)) + ' → ' + label(to), null, T(move ? 'Przenieś' : 'Kopiuj'))) work(move ? 'Przenoszenie' : 'Kopiowanie', () => api('transfer', paths, to, move));
   }
   async function work(title, f) {
@@ -154,19 +157,25 @@
 
   /* ---------- chmury ---------- */
   /* Dysk Google, OneDrive i Dropbox łączy darmowe konto Koofr; reszta to zwykły WebDAV. */
-  const CLOUDS = [['Koofr (Google Drive, OneDrive, Dropbox)', 'https://app.koofr.net/dav/', 'Chmury'], ['Nextcloud / ownCloud', '', 'Nextcloud'], ['pCloud (EU)', 'https://ewebdav.pcloud.com/', 'pCloud'], ['pCloud (US)', 'https://webdav.pcloud.com/', 'pCloud'], ['HiDrive', 'https://webdav.hidrive.strato.com/', 'HiDrive'], ['NAS / WebDAV', '', '']];
-  function addCloud() {
+  const KOOFR = 'https://app.koofr.net/dav/', CLOUDS = [[T('Dysk Google'), KOOFR, 'Koofr'], ['OneDrive', KOOFR, 'Koofr'], ['Dropbox', KOOFR, 'Koofr'], ['Koofr', KOOFR, 'Koofr'], ['Nextcloud', '', 'Nextcloud'], ['pCloud (EU)', 'https://ewebdav.pcloud.com/', 'pCloud'], ['pCloud (US)', 'https://webdav.pcloud.com/', 'pCloud'], ['HiDrive', 'https://webdav.hidrive.strato.com/', 'HiDrive'], ['NAS / WebDAV', '', '']];
+  /* jedna ikona „Chmury”; dopiero w środku podłączone chmury i wybór następnej */
+  function clouds(v, s) {
+    const have = places.filter(p => p.kind === 'cloud'), group = (t, l) => { const g = el('div', 'tiles', ...l); v.append(el('h3', 'cap', t), g); };
+    if (have.length) group(T('Połączone chmury'), have.map(p => { const b = el('button', 'tile', ico('cloud', 28), el('span', '', p.name)); b.onclick = () => go(p.path, false, s); return b; }));
+    group(T('Dodaj chmurę'), CLOUDS.map((c, i) => { const b = el('button', 'tile', ico('cloudadd', 28), el('span', '', c[0])); b.onclick = () => addCloud(i); return b; }));
+  }
+  function addCloud(start = 0) {
     const d = $('#cloud'), f = (id, t, type) => { const i = el('input'); i.id = id; i.type = type; i.autocomplete = 'off'; i.spellcheck = false; i.autocapitalize = 'off'; return el('label', '', t, i); }, pick = el('select'), help = el('p'), err = el('p', 'err'), yes = el('button', 'pri', T('Połącz')), no = el('button', '', T('Anuluj')), web = el('button', '', 'koofr.eu');
-    CLOUDS.forEach((c, i) => pick.append(Object.assign(el('option', '', c[0]), { value: i }))); const url = f('cu', T('Adres serwera'), 'url'), user = f('cn', T('E-mail albo nazwa użytkownika'), 'text'), pass = f('cw', T('Hasło aplikacji'), 'password');
-    const set = () => { const c = CLOUDS[pick.value]; url.hidden = !!c[1]; url.lastChild.value = c[1]; web.hidden = pick.value !== '0'; help.textContent = T(pick.value === '0' ? 'Załóż darmowe konto Koofr i połącz w nim Dysk Google, OneDrive albo Dropbox. Potem w ustawieniach konta Koofr utwórz hasło aplikacji i wpisz je tutaj. Koofr to osobna firma, a Twoje pliki przechodzą przez jej serwery.' : 'Adres WebDAV i hasło aplikacji znajdziesz w ustawieniach swojej chmury albo dysku sieciowego.'); };
+    CLOUDS.forEach((c, i) => pick.append(Object.assign(el('option', '', c[0]), { value: i }))); pick.value = String(start); const url = f('cu', T('Adres serwera'), 'url'), user = f('cn', T('E-mail albo nazwa użytkownika'), 'text'), pass = f('cw', T('Hasło aplikacji'), 'password');
+    const set = () => { const c = CLOUDS[pick.value]; url.hidden = !!c[1]; url.lastChild.value = c[1]; web.hidden = c[1] !== KOOFR; help.textContent = T(c[1] === KOOFR ? 'Załóż darmowe konto Koofr i połącz w nim Dysk Google, OneDrive albo Dropbox. Potem w ustawieniach konta Koofr utwórz hasło aplikacji i wpisz je tutaj. Koofr to osobna firma, a Twoje pliki przechodzą przez jej serwery.' : 'Adres WebDAV i hasło aplikacji znajdziesz w ustawieniach swojej chmury albo dysku sieciowego.'); };
     pick.onchange = set; set(); web.onclick = () => window.PakerAndroid.openUrl('https://koofr.eu/'); no.onclick = () => d.close(); err.hidden = true;
     const form = el('form', '', el('h2', '', T('Dodaj chmurę')), el('label', '', T('Usługa'), pick), help, web, url, user, pass, err, el('div', 'btns', no, yes)); yes.type = 'submit'; form.onsubmit = async v => {
       v.preventDefault(); const c = CLOUDS[pick.value], u = url.lastChild.value.trim(); if (!u || !user.lastChild.value.trim() || !pass.lastChild.value) return; yes.disabled = true; yes.textContent = '…'; err.hidden = true;
       try { const p = await api('cloudAdd', c[2] || u.replace(/^https?:\/\//, '').split('/')[0], u, user.lastChild.value, pass.lastChild.value); d.close(); places = await api('places'); go(p); } catch (e) { err.textContent = T(ERR[e.message] || 'Nie udało się wykonać tej operacji.'); err.hidden = false; } finally { yes.disabled = false; yes.textContent = T('Połącz'); }
     };
-    d.replaceChildren(form); d.showModal(); pick.focus();
+    d.replaceChildren(form); d.showModal(); (url.hidden ? user : url).lastChild.focus();
   }
-  async function forget(p) { if (await ask(T('Odłącz chmurę'), p.name, null, T('Odłącz chmurę'))) { await api('cloudForget', p.path); clip = null; for (const x of panes) if (inCloud(x.where) && (x.where + '/').startsWith(p.path + '/')) x.where = null; go(null); if (dual) again(other()); } }
+  async function forget(p) { if (await ask(T('Odłącz chmurę'), p.name, null, T('Odłącz chmurę'))) { await api('cloudForget', p.path); clip = null; for (const x of panes) if (inCloud(x.where) && (x.where + '/').startsWith(p.path + '/')) x.where = CLOUD; go(CLOUD); if (dual) again(other()); } }
 
   /* ---------- menu ---------- */
   const closeMenu = () => { $('#menu').hidden = true; };

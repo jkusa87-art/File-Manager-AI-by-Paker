@@ -2,7 +2,10 @@
 /* pl|en|de|fr|es|it|pt|nl|cs|sk|uk|ru|tr|zh */
 window.FM_I18N=(()=>{const CODES=['pl','en','de','fr','es','it','pt','nl','cs','sk','uk','ru','tr','zh'];
 const NAMES={pl:'Menedżer plików by Paker',en:'File Manager by Paker',de:'Dateimanager by Paker',fr:'Gestionnaire de fichiers by Paker',es:'Gestor de archivos by Paker',it:'Gestore file by Paker',pt:'Gestor de ficheiros by Paker',nl:'Bestandsbeheer by Paker',cs:'Správce souborů by Paker',sk:'Správca súborov by Paker',uk:'Файловий менеджер by Paker',ru:'Файловый менеджер by Paker',tr:'Dosya Yöneticisi by Paker',zh:'文件管理器 by Paker'};
-const ROWS=`Dodaj chmurę|Add a cloud|Cloud hinzufügen|Ajouter un cloud|Añadir nube|Aggiungi cloud|Adicionar nuvem|Cloud toevoegen|Přidat cloud|Pridať cloud|Додати хмару|Добавить облако|Bulut ekle|添加云盘
+const ROWS=`Chmury|Clouds|Clouds|Clouds|Nubes|Cloud|Nuvens|Clouds|Cloudy|Cloudy|Хмари|Облака|Bulutlar|云盘列表
+Połączone chmury|Connected clouds|Verbundene Clouds|Clouds connectés|Nubes conectadas|Cloud connessi|Nuvens ligadas|Verbonden clouds|Připojené cloudy|Pripojené cloudy|Підключені хмари|Подключённые облака|Bağlı bulutlar|已连接的云盘
+Dysk Google|Google Drive|Google Drive|Google Drive|Google Drive|Google Drive|Google Drive|Google Drive|Disk Google|Disk Google|Google Диск|Google Диск|Google Drive|Google 云端硬盘
+Dodaj chmurę|Add a cloud|Cloud hinzufügen|Ajouter un cloud|Añadir nube|Aggiungi cloud|Adicionar nuvem|Cloud toevoegen|Přidat cloud|Pridať cloud|Додати хмару|Добавить облако|Bulut ekle|添加云盘
 Chmura|Cloud|Cloud|Cloud|Nube|Cloud|Nuvem|Cloud|Cloud|Cloud|Хмара|Облако|Bulut|云盘
 Usługa|Service|Dienst|Service|Servicio|Servizio|Serviço|Dienst|Služba|Služba|Сервіс|Сервис|Hizmet|服务
 Adres serwera|Server address|Serveradresse|Adresse du serveur|Dirección del servidor|Indirizzo del server|Endereço do servidor|Serveradres|Adresa serveru|Adresa servera|Адреса сервера|Адрес сервера|Sunucu adresi|服务器地址
