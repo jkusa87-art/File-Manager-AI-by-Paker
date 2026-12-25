@@ -15,11 +15,12 @@ import java.io.*;
 public class MainActivity extends Activity {
  private WebView web;
  private Files files;
+ private Cloud cloud;
  // osobny wątek dla długich operacji, żeby podczas kopiowania dało się dalej przeglądać foldery
  private final ExecutorService work=Executors.newSingleThreadExecutor(),quick=Executors.newFixedThreadPool(3);
  private static final String HOME="file:///android_asset/index.html";
  @Override public void onCreate(Bundle b){
-  super.onCreate(b);files=new Files(getApplicationContext());
+  super.onCreate(b);files=new Files(getApplicationContext());cloud=new Cloud(getApplicationContext(),files);
   web=new WebView(this);
   // Android 15 rysuje pod paskami systemowymi: treść odsuwamy od paska stanu, wcięcia i klawiatury.
   android.widget.FrameLayout frame=new android.widget.FrameLayout(this);frame.addView(web);
@@ -47,11 +48,11 @@ public class MainActivity extends Activity {
   web.addJavascriptInterface(new Bridge(),"AndroidFiles");web.addJavascriptInterface(new Links(),"PakerAndroid");web.loadUrl(HOME);
   if(android.os.Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::back);
  }
- /** Strona Paker i uwagi otwierają się w przeglądarce; program sam nie łączy się z internetem. */
+ /** Strona Paker i uwagi otwierają się w przeglądarce; okno programu nie łączy się z internetem, a z chmurą rozmawia tylko Dav.java. */
  private class Links{
   @JavascriptInterface public void openUrl(String url){
    Uri u=Uri.parse(url==null?"":url);
-   if(!"https".equals(u.getScheme())||!("pakersoft.com".equals(u.getHost())||"github.com".equals(u.getHost())))return;
+   if(!"https".equals(u.getScheme())||!("koofr.eu".equals(u.getHost())||"pakersoft.com".equals(u.getHost())||"github.com".equals(u.getHost())))return;
    runOnUiThread(()->{try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(android.content.ActivityNotFoundException e){/* brak przeglądarki */}});
   }
  }
@@ -59,6 +60,11 @@ public class MainActivity extends Activity {
  private void reply(String id,boolean ok,Object value){js("window.fileReply("+JSONObject.quote(id)+","+ok+","+(value instanceof String?JSONObject.quote((String)value):String.valueOf(JSONObject.wrap(value)))+")");}
  private void back(){web.evaluateJavascript("window.pakerBack()",r->{if(!"true".equals(r))finish();});}
  @Override public void onBackPressed(){back();}
+ /** Pilot telewizora: Menu otwiera menu zaznaczonego pliku. */
+ @Override public boolean dispatchKeyEvent(android.view.KeyEvent e){
+  if(e.getKeyCode()==android.view.KeyEvent.KEYCODE_MENU){if(e.getAction()==android.view.KeyEvent.ACTION_DOWN&&e.getRepeatCount()==0)js("window.pakerMenu&&window.pakerMenu()");return true;}
+  return super.dispatchKeyEvent(e);
+ }
  @Override protected void onResume(){super.onResume();if(web!=null)js("window.fileState&&window.fileState("+granted()+")");}
 
  /* ---------- zgoda na pliki ---------- */
@@ -69,7 +75,7 @@ public class MainActivity extends Activity {
  private void askAccess(){
   if(android.os.Build.VERSION.SDK_INT<30){requestPermissions(new String[]{android.Manifest.permission.READ_EXTERNAL_STORAGE,android.Manifest.permission.WRITE_EXTERNAL_STORAGE},3);return;}
   try{startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,Uri.parse("package:"+getPackageName())));}
-  catch(android.content.ActivityNotFoundException e){try{startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));}catch(android.content.ActivityNotFoundException x){/* telefon bez tego ekranu */}}
+  catch(android.content.ActivityNotFoundException e){try{startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));}catch(android.content.ActivityNotFoundException x){try{startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName())));}catch(android.content.ActivityNotFoundException y){/* brak ustawień */}}}
  }
  @Override public void onRequestPermissionsResult(int code,String[] p,int[] r){super.onRequestPermissionsResult(code,p,r);js("window.fileState&&window.fileState("+granted()+")");}
 
@@ -99,20 +105,24 @@ public class MainActivity extends Activity {
   @JavascriptInterface public void stop(){files.stop=true;}
   @JavascriptInterface public void request(String id,String method,String args){
    if(id==null||!id.matches("[0-9]{1,12}")||method==null||args==null)return;
-   boolean slow=method.matches("transfer|zip|unzip|search|remove|restore|erase");
+   boolean slow=method.matches("transfer|zip|unzip|search|remove|restore|erase|fetch");
    (slow?work:quick).submit(()->{try{
     if(!MainActivity.this.granted())throw new Files.Fail("access");
     JSONArray a=new JSONArray(args);Object r;Files.Tell tell=(n,d,t)->js("window.fileStep("+JSONObject.quote(n)+","+d+","+t+")");
+    JSONArray first=a.optJSONArray(0);boolean cl=Cloud.is(first!=null?first.optString(0):a.optString(0)); // ścieżka w chmurze
     switch(method){
-     case "places": r=files.places();break;
-     case "list": r=files.list(a.getString(0));break;
+     case "places": {JSONArray p=files.places();cloud.places(p);r=p;break;}
+     case "list": r=cl?cloud.list(a.getString(0)):files.list(a.getString(0));break;
+     case "cloudAdd": r=cloud.add(a.getString(0),a.getString(1),a.getString(2),a.getString(3));break;
+     case "cloudForget": r=cloud.forget(a.getString(0));break;
+     case "fetch": open(cloud.fetch(a.getString(0),tell));r=true;break;
      case "size": r=files.size(a.getJSONArray(0));break;
      case "thumb": r=files.thumb(a.getString(0));break;
-     case "search": r=files.search(a.getString(0),a.getString(1),tell);break;
-     case "mkdir": r=files.mkdir(a.getString(0),a.getString(1));break;
-     case "rename": r=files.rename(a.getString(0),a.getString(1));break;
-     case "transfer": r=files.transfer(a.getJSONArray(0),a.getString(1),a.getBoolean(2),tell);break;
-     case "remove": r=files.remove(a.getJSONArray(0));break;
+     case "search": r=cl?cloud.search(a.getString(0),a.getString(1),tell):files.search(a.getString(0),a.getString(1),tell);break;
+     case "mkdir": r=cl?cloud.mkdir(a.getString(0),a.getString(1)):files.mkdir(a.getString(0),a.getString(1));break;
+     case "rename": r=cl?cloud.rename(a.getString(0),a.getString(1)):files.rename(a.getString(0),a.getString(1));break;
+     case "transfer": r=cl||Cloud.is(a.getString(1))?cloud.transfer(a.getJSONArray(0),a.getString(1),a.getBoolean(2),tell):files.transfer(a.getJSONArray(0),a.getString(1),a.getBoolean(2),tell);break;
+     case "remove": r=cl?cloud.remove(a.getJSONArray(0)):files.remove(a.getJSONArray(0));break;
      case "trash": r=files.trash();break;
      case "restore": r=files.restore(a.getJSONArray(0));break;
      case "erase": r=files.erase(a.getJSONArray(0));break;
@@ -123,7 +133,7 @@ public class MainActivity extends Activity {
      default: throw new Files.Fail("path");
     }
     reply(id,true,r);
-   }catch(Files.Fail e){reply(id,false,e.getMessage());}
+   }catch(Files.Fail|Dav.Fail e){reply(id,false,e.getMessage());}
    catch(android.content.ActivityNotFoundException e){reply(id,false,"noapp");}
    catch(Exception|OutOfMemoryError e){android.util.Log.w("PakerFiles",method,e);reply(id,false,String.valueOf(e.getMessage()).contains("ENOSPC")?"space":"error");}});
   }

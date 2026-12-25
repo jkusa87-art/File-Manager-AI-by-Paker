@@ -47,10 +47,21 @@ public final class PhoneTest extends Instrumentation {
   try{f.unzip(bad.getPath(),t);throw new AssertionError("zły ZIP");}catch(Files.Fail e){check("archive".equals(e.getMessage()),"zły ZIP: "+e.getMessage());}
   check(!new File(root,"ucieczka.txt").exists()&&!new File(A,"zly").exists(),"plik poza folderem");
  }
+ /** Prawdziwy serwer WebDAV na komputerze z emulatorem (tests/android.sh). */
+ private void cloud()throws Exception{
+  Files f=new Files(getTargetContext());Cloud c=new Cloud(getTargetContext(),f);Files.Tell t=(n,d,s)->{};File root=Environment.getExternalStorageDirectory(),A=new File(root,"Paker chmura"),B=new File(root,"Paker z chmury");erase(A);erase(B);check(A.mkdir()&&B.mkdir(),"mkdir chmura");
+  try{c.add("Zła","http://10.0.2.2:8765/","ola","zle");throw new AssertionError("złe hasło przyjęte");}catch(Dav.Fail e){check("login".equals(e.code),"logowanie: "+e.code);}
+  try{new Dav("http://example.com/","a","b");throw new AssertionError("hasło bez szyfrowania");}catch(Dav.Fail e){check("address".equals(e.code),e.code);}
+  String p=c.add("Próba","http://10.0.2.2:8765/","ola","Tajne-1");File dir=new File(A,"Zdjęcia + 50%");check(dir.mkdir(),"mkdir");write(new File(dir,"plaża & morze.txt"),"fale");write(new File(A,"list.txt"),"tresc");
+  c.transfer(paths(dir,new File(A,"list.txt")),p,false,t);c.transfer(paths(new File(A,"list.txt")),p,false,t);check(c.list(p).length()==3,"lista w chmurze: "+c.list(p));check(c.list(p+"/Zdjęcia + 50%").getJSONObject(0).getString("n").equals("plaża & morze.txt"),"nazwy");
+  c.mkdir(p,"Nowy");c.rename(p+"/list (2).txt","inny.txt");c.transfer(new JSONArray().put(p+"/inny.txt"),p+"/Nowy",true,t);check(c.list(p+"/Nowy").length()==1&&c.search(p,"INNY",t).length()==1,"przeniesienie i szukanie w chmurze");
+  c.transfer(new JSONArray().put(p+"/Zdjęcia + 50%").put(p+"/Nowy"),B.getPath(),true,t);check(read(new File(B,"Zdjęcia + 50%/plaża & morze.txt")).equals("fale")&&read(new File(B,"Nowy/inny.txt")).equals("tresc")&&c.list(p).length()==1,"z chmury na telefon");
+  check(read(c.fetch(p+"/list.txt",t)).equals("tresc"),"otwarcie");c.remove(new JSONArray().put(p+"/list.txt"));check(c.list(p).length()==0,"usunięcie z chmury");
+ }
  @Override public void onStart(){
   Bundle out=new Bundle();int code=Activity.RESULT_CANCELED;
   try{
-   files();
+   files();cloud();
    Activity a=startActivitySync(new Intent(getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
    AtomicReference<WebView> w=new AtomicReference<>();runOnMainSync(()->w.set((WebView)((ViewGroup)((ViewGroup)a.findViewById(android.R.id.content)).getChildAt(0)).getChildAt(0)));web=w.get();
    expect("document.querySelectorAll('.disk').length>0&&document.querySelectorAll('.tile').length>1");

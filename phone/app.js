@@ -8,7 +8,7 @@
     dir: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', file: 'M6 3h8l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM14 3v5h5', pic: 'M4 5h16v14H4zM8.5 10.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM4 17l5-5 4 4 3-3 4 4',
     video: 'M3 6h13v12H3zM16 10l5-3v10l-5-3', music: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', zip: 'M4 4h16v16H4zM12 4v2M12 8v2M12 12v2M10.5 16h3v2.5h-3z', app: 'M7 9h10v8H7zM9 9a3 3 0 0 1 6 0M4.5 10v5M19.5 10v5M9.5 17v3M14.5 17v3', text: 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4',
     phone: 'M7 2.5h10v19H7zM11 18.5h2', card: 'M6 3h9l4 4v14H6zM9.5 6v3M12.5 6v3', down: 'M12 4v11M7 11l5 5 5-5M4 20h16', cam: 'M3 8h4l2-3h6l2 3h4v11H3zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z', bin: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
-    copy: 'M9 9h11v11H9zM5 15H4V4h11v1', move: 'M4 12h13M12 7l5 5-5 5M20 5v14', name: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4', share: 'M7 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM21 5.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM21 18.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM6.8 10.8l9.4-4.2M6.8 13.2l9.4 4.2', back: 'M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2', check: 'M5 12.5l4.5 4.5L19 7.5', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', plus: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10v6M9 13h6', all: 'M4 4h16v16H4zM8 12.5l3 3 5.5-6', sort: 'M7 5v14M4 16l3 3 3-3M13 6h7M13 11h5M13 16h3', open: 'M14 4h6v6M20 4l-9 9M18 13v7H4V6h7', two: 'M4 4h16v7H4zM4 14h16v6H4z', up: 'M12 19V6M6 11l6-6 6 6',
+    copy: 'M9 9h11v11H9zM5 15H4V4h11v1', move: 'M4 12h13M12 7l5 5-5 5M20 5v14', name: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4', share: 'M7 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM21 5.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM21 18.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM6.8 10.8l9.4-4.2M6.8 13.2l9.4 4.2', back: 'M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2', check: 'M5 12.5l4.5 4.5L19 7.5', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', plus: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10v6M9 13h6', all: 'M4 4h16v16H4zM8 12.5l3 3 5.5-6', sort: 'M7 5v14M4 16l3 3 3-3M13 6h7M13 11h5M13 16h3', open: 'M14 4h6v6M20 4l-9 9M18 13v7H4V6h7', two: 'M4 4h16v7H4zM4 14h16v6H4z', cloud: 'M7 19a4.5 4.5 0 0 1-.6-8.96 6 6 0 0 1 11.5-1.1A5 5 0 0 1 17.5 19z', cloudadd: 'M7 19a4.5 4.5 0 0 1-.6-8.96 6 6 0 0 1 11.5-1.1A5 5 0 0 1 17.5 19zM12 10.5v5M9.500 13h5', up: 'M12 19V6M6 11l6-6 6 6',
   };
   const ico = (n, s = 24) => { const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); for (const [k, x] of [['viewBox', '0 0 24 24'], ['width', s], ['height', s], ['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', n === 'more' ? 3 : 1.8], ['stroke-linecap', 'round'], ['stroke-linejoin', 'round'], ['aria-hidden', 'true']]) v.setAttribute(k, x); p.setAttribute('d', P[n]); v.append(p); return v; };
   const TYPES = [['pic', /\.(jpe?g|png|webp|gif|bmp|heic|heif|svg)$/i], ['video', /\.(mp4|mkv|webm|3gp|mov|avi)$/i], ['music', /\.(mp3|m4a|flac|ogg|opus|wav|aac|wma)$/i], ['zip', /\.(zip|rar|7z|tar|gz|jar)$/i], ['app', /\.(apk|apks|xapk)$/i], ['text', /\.(pdf|docx?|odt|txt|md|epub|xlsx?|pptx?|csv|rtf)$/i]];
@@ -18,7 +18,7 @@
   const wait = new Map(); let seq = 0;
   window.fileReply = (id, ok, v) => { const p = wait.get(id); if (p) { wait.delete(id); ok ? p[0](v) : p[1](new Error(v)); } };
   const api = (m, ...a) => new Promise((ok, no) => { const id = String(++seq); wait.set(id, [ok, no]); N.request(id, m, JSON.stringify(a)); });
-  const ERR = { access: 'Android nie pozwala tu zajrzeć albo nic tu zmienić.', space: 'Za mało miejsca na dysku.', exists: 'Taka nazwa już istnieje.', name: 'Ta nazwa ma niedozwolone znaki.', into: 'Nie można włożyć folderu do niego samego.', archive: 'Nie udało się otworzyć archiwum.', noapp: 'Żaden program w telefonie nie otwiera takich plików.', stopped: 'Zatrzymano.' };
+  const ERR = { access: 'Android nie pozwala tu zajrzeć albo nic tu zmienić.', space: 'Za mało miejsca na dysku.', exists: 'Taka nazwa już istnieje.', name: 'Ta nazwa ma niedozwolone znaki.', into: 'Nie można włożyć folderu do niego samego.', archive: 'Nie udało się otworzyć archiwum.', noapp: 'Żaden program w telefonie nie otwiera takich plików.', stopped: 'Zatrzymano.', login: 'Nie udało się zalogować. Sprawdź nazwę i hasło.', net: 'Brak połączenia z serwerem.', address: 'Pod tym adresem nie ma chmury WebDAV.', cloudno: 'Chmura nie pozwala tu nic zmienić. Wejdź do jednego z folderów.' };
   const say = t => { const b = $('#toast'); b.textContent = t; b.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => { b.hidden = true; }, 3200); };
   const fail = e => say(T(ERR[e.message] || 'Nie udało się wykonać tej operacji.'));
   const mem = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('fm-' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('fm-' + k, JSON.stringify(v)); } catch { /* bez pamięci */ } } };
@@ -31,12 +31,13 @@
   const panes = [...document.querySelectorAll('.pane')].map(box => ({ box, view: box.querySelector('.view'), head: box.querySelector('.ph'), where: null, items: [], shown: [], sel: new Set(), found: null, q: null, turn: 0, scrolls: new Map(), feed: null, used: false }));
   let A = panes[0], dual = mem.get('dual', false), places = [], clip = null, sort = mem.get('sort', 'n'), hidden = mem.get('hidden', false), busy = false;
   const other = () => panes[A === panes[0] ? 1 : 0];
-  const PLACE = { phone: ['phone', 'Pamięć telefonu'], card: ['card', 'Karta pamięci'], download: ['down', 'Pobrane'], camera: ['cam', 'Aparat'], pictures: ['pic', 'Obrazy'], movies: ['video', 'Filmy'], music: ['music', 'Muzyka'], documents: ['text', 'Dokumenty'] };
-  const pname = p => T(PLACE[p.kind][1]) + (p.name ? ' ' + p.name : ''), BIN = ':kosz';
+  const PLACE = { phone: ['phone', 'Pamięć telefonu'], card: ['card', 'Karta pamięci'], download: ['down', 'Pobrane'], camera: ['cam', 'Aparat'], pictures: ['pic', 'Obrazy'], movies: ['video', 'Filmy'], music: ['music', 'Muzyka'], documents: ['text', 'Dokumenty'], cloud: ['cloud', 'Chmura'] };
+  const inCloud = p => typeof p === 'string' && p.startsWith('chmura:/');
+  const pname = p => p.kind === 'cloud' ? p.name : T(PLACE[p.kind][1]) + (p.name ? ' ' + p.name : ''), BIN = ':kosz';
   const pathOf = (e, s = A) => e.p || s.where + '/' + e.n, picked = () => A.shown.filter(e => A.sel.has(pathOf(e)));
-  const isRoot = p => places.some(x => x.path === p && x.total != null), upper = p => p === BIN || isRoot(p) ? null : p.slice(0, p.lastIndexOf('/'));
+  const isRoot = p => places.some(x => x.path === p && (x.total != null || x.kind === 'cloud')), upper = p => p === BIN || isRoot(p) ? null : p.slice(0, p.lastIndexOf('/'));
   const label = p => { if (p === null) return N.granted() ? T('Pamięć telefonu') : ''; if (p === BIN) return T('Kosz'); const r = places.find(x => x.path === p); return r ? pname(r) : p.split('/').pop(); };
-  const rootOf = p => places.filter(x => x.kind === 'phone' || x.kind === 'card').find(r => p === r.path || p.startsWith(r.path + '/'));
+  const rootOf = p => places.filter(x => /^(phone|card|cloud)$/.test(x.kind)).find(r => p === r.path || p.startsWith(r.path + '/'));
 
   /* ---------- ekrany ---------- */
   async function go(path, keep, s = A) {
@@ -67,9 +68,9 @@
   }
   const thumbs = new Map(), eye = new IntersectionObserver(l => { for (const x of l) if (x.isIntersecting) { eye.unobserve(x.target); const b = x.target, p = b.dataset.p; (thumbs.has(p) ? Promise.resolve(thumbs.get(p)) : api('thumb', p)).then(s => { if (thumbs.size > 400) thumbs.clear(); thumbs.set(p, s); if (s && b.isConnected && !b.closest('.on')) { const i = el('img'); i.alt = ''; i.src = s; b.replaceChildren(i); } }, () => {}); } }, { rootMargin: '200px' });
   function row(e, s) {
-    const where = s.where, sel = s.sel, p = pathOf(e, s), k = kind(e), on = sel.has(p), pic = el('span', 'ic', ico(on ? 'check' : k)), dots = el('span', 'dots', ico('more', 20));
-    if (!on && where !== BIN && /^(pic|video|app)$/.test(k) && !/\.svg$/i.test(e.n)) { pic.dataset.p = p; eye.observe(pic); }
-    const info = where === BIN ? e.from : [e.d ? '' : size(e.s), when(e.t)].filter(Boolean).join(' · ') + (e.p && where !== BIN ? ' · ' + e.p.slice((rootOf(e.p)?.path || '').length + 1, -e.n.length - 1) : '');
+    const where = s.where, sel = s.sel, p = pathOf(e, s), k = kind(e), on = sel.has(p), pic = el('span', 'ic', ico(on ? 'check' : k)), dots = el('span', 'dots', ico('more', 20)); dots.setAttribute('role', 'button');
+    if (!on && where !== BIN && !inCloud(p) && /^(pic|video|app)$/.test(k) && !/\.svg$/i.test(e.n)) { pic.dataset.p = p; eye.observe(pic); }
+    const info = where === BIN ? e.from : [e.d ? '' : size(e.s), e.t ? when(e.t) : ''].filter(Boolean).join(' · ') + (e.p && where !== BIN ? ' · ' + e.p.slice((rootOf(e.p)?.path || '').length + 1, -e.n.length - 1) : '');
     const r = el('button', 'row' + (e.d ? ' dir' : '') + (on ? ' on' : ''), pic, el('span', 'tx', el('b', '', e.n), el('small', '', info)), sel.size ? null : dots); r.dataset.p = p;
     let hold, held = false, at;
     r.onpointerdown = v => { held = false; at = [v.clientX, v.clientY]; hold = setTimeout(() => { held = true; navigator.vibrate?.(15); pick(e, s); }, 450); };
@@ -92,9 +93,10 @@
   function pick(e, s = A) { const p = pathOf(e, s); if (s.sel.has(p)) s.sel.delete(p); else s.sel.add(p); closeMenu(); paint(s); }
   function disk(p, s) { const g = el('progress'); g.max = 1; g.value = p.total ? 1 - p.free / p.total : 0; const b = el('button', 'disk', ico(PLACE[p.kind][0], 32), el('span', '', el('b', '', pname(p)), g, el('small', '', T('{0} wolne z {1}', size(p.free), size(p.total))))); b.onclick = () => go(p.path, false, s); return b; }
   function home(v, s) {
-    if (!N.granted()) { if (s !== A) return; const y = el('button', 'pri', T('Zezwól')); y.onclick = () => N.access(); v.append(el('div', 'ask', ico('dir', 56), el('h2', '', T('Zezwól na dostęp do plików')), el('p', '', T('Android pokaże ustawienie. Włącz w nim ten program i wróć tutaj. Pliki zostają w telefonie, program nic nie wysyła.')), y)); return; }
+    if (!N.granted()) { if (s !== A) return; const y = el('button', 'pri', T('Zezwól')); y.onclick = () => N.access(); v.append(el('div', 'ask', ico('dir', 56), el('h2', '', T('Zezwól na dostęp do plików')), el('p', '', T('Android pokaże ustawienie. Włącz w nim ten program i wróć tutaj. Pliki zostają w telefonie, dopóki nie skopiujesz ich do chmury.')), y)); return; }
     v.append(el('div', 'disks', ...places.filter(p => p.total != null).map(p => disk(p, s))));
-    const t = el('div', 'tiles'); for (const p of places.filter(q => q.total == null)) { const b = el('button', 'tile', ico(PLACE[p.kind][0], 28), el('span', '', pname(p))); b.onclick = () => go(p.path, false, s); t.append(b); }
+    const t = el('div', 'tiles'); for (const p of places.filter(q => q.total == null)) { const b = el('button', 'tile', ico(PLACE[p.kind][0], 28), el('span', '', pname(p))); b.onclick = () => go(p.path, false, s); if (p.kind === 'cloud') b.oncontextmenu = v => { v.preventDefault(); forget(p); }; t.append(b); }
+    const c = el('button', 'tile', ico('cloudadd', 28), el('span', '', T('Dodaj chmurę'))); c.onclick = addCloud; t.append(c);
     const k = el('button', 'tile', ico('bin', 28), el('span', '', T('Kosz'))); k.onclick = () => go(BIN, false, s); t.append(k); v.append(t);
   }
   function side() {
@@ -120,8 +122,8 @@
   function actions() {
     const where = A.where, l = picked(), one = l.length === 1 ? l[0] : null;
     if (where === BIN) return [['back', 'Przywróć', () => work('Przenoszenie', () => api('restore', l.map(e => e.p)))], ['bin', 'Usuń na zawsze', () => wipe(l.map(e => e.p))]];
-    return [['copy', 'Kopiuj', () => cut(false)], ['move', 'Przenieś', () => cut(true)], ['bin', 'Usuń', remove], ...(l.every(e => !e.d) ? [['share', 'Udostępnij', () => { const s = A; api('share', l.map(e => pathOf(e))).then(() => { s.sel.clear(); paint(s); }, fail); }]] : []),
-      ...(one ? [['name', 'Zmień nazwę', () => rename(one)]] : []), ...(one && /\.zip$/i.test(one.n) ? [['open', 'Rozpakuj', () => work('Rozpakowywanie', () => api('unzip', pathOf(one)))]] : [['zip', 'Spakuj do ZIP', () => zip(l)]])];
+    return [['copy', 'Kopiuj', () => cut(false)], ['move', 'Przenieś', () => cut(true)], ['bin', 'Usuń', remove], ...(l.every(e => !e.d) && !inCloud(where) ? [['share', 'Udostępnij', () => { const s = A; api('share', l.map(e => pathOf(e))).then(() => { s.sel.clear(); paint(s); }, fail); }]] : []),
+      ...(one ? [['name', 'Zmień nazwę', () => rename(one)]] : []), ...(inCloud(where) ? [] : one && /\.zip$/i.test(one.n) ? [['open', 'Rozpakuj', () => work('Rozpakowywanie', () => api('unzip', pathOf(one)))]] : [['zip', 'Spakuj do ZIP', () => zip(l)]])];
   }
   /* przy dwóch oknach kopiowanie idzie od razu do drugiego okna, jak w Total Commanderze */
   async function cut(move) {
@@ -141,14 +143,30 @@
   }
   async function rename(e) { const n = await ask(T('Zmień nazwę'), '', e.n, T('Zmień nazwę')); if (n && n !== e.n) work('Zmień nazwę', () => api('rename', pathOf(e), n)); }
   async function mkdir() { const n = await ask(T('Nowy folder'), '', '', T('Gotowe')); if (n) { const s = A; api('mkdir', s.where, n).then(() => { for (const x of panes) if (x === s || dual && x.where === s.where) again(x); }, fail); }; }
-  async function remove() { const l = [...A.sel]; if (await ask(T('Przenieść do Kosza?'), l.length === 1 ? l[0].split('/').pop() : T('Elementy: {0}', l.length), null, T('Usuń'))) work('Usuń', () => api('remove', l)); }
+  async function remove() { const l = [...A.sel]; if (await ask(T(inCloud(l[0]) ? 'Usunąć z chmury?' : 'Przenieść do Kosza?'), l.length === 1 ? l[0].split('/').pop() : T('Elementy: {0}', l.length), null, T('Usuń'))) work('Usuń', () => api('remove', l)); }
   async function wipe(l) { if (l.length && await ask(T('Usuń na zawsze'), T('Elementy: {0}', l.length) + '. ' + T('Tego nie da się cofnąć.'), null, T('Usuń na zawsze'))) work('Usuń na zawsze', () => api('erase', l)); }
   async function zip(l) { const where = A.where, paths = l.map(e => pathOf(e)), n = await ask(T('Spakuj do ZIP'), '', (l.length === 1 ? l[0].n.replace(/\.[^.]+$/, '') : where.split('/').pop()) + '.zip', T('Spakuj do ZIP')); if (n) work('Pakowanie', () => api('zip', paths, where, n)); }
-  function open(e) { if (A.where === BIN) { pick(e); return; } if (e.d) go(pathOf(e)); else api('open', pathOf(e)).catch(fail); }
+  function open(e) { if (A.where === BIN) { pick(e); return; } if (e.d) go(pathOf(e)); else if (inCloud(pathOf(e))) { const s = A, p = pathOf(e); work('Pobieranie z chmury', () => api('fetch', p)).then(() => { s.sel.clear(); }); } else api('open', pathOf(e)).catch(fail); }
   async function search(q, s = A) {
     if (!q.trim()) { s.found = null; render(s); return; } s.q = q; const my = ++s.turn; s.view.replaceChildren(el('p', 'empty', T('Szukanie…')));
     try { const r = await api('search', s.where, q); if (my !== s.turn) return; s.found = r; render(s); } catch (e) { if (my === s.turn) { s.found = null; render(s); fail(e); } }
   }
+
+  /* ---------- chmury ---------- */
+  /* Dysk Google, OneDrive i Dropbox łączy darmowe konto Koofr; reszta to zwykły WebDAV. */
+  const CLOUDS = [['Koofr (Google Drive, OneDrive, Dropbox)', 'https://app.koofr.net/dav/', 'Chmury'], ['Nextcloud / ownCloud', '', 'Nextcloud'], ['pCloud (EU)', 'https://ewebdav.pcloud.com/', 'pCloud'], ['pCloud (US)', 'https://webdav.pcloud.com/', 'pCloud'], ['HiDrive', 'https://webdav.hidrive.strato.com/', 'HiDrive'], ['NAS / WebDAV', '', '']];
+  function addCloud() {
+    const d = $('#cloud'), f = (id, t, type) => { const i = el('input'); i.id = id; i.type = type; i.autocomplete = 'off'; i.spellcheck = false; i.autocapitalize = 'off'; return el('label', '', t, i); }, pick = el('select'), help = el('p'), err = el('p', 'err'), yes = el('button', 'pri', T('Połącz')), no = el('button', '', T('Anuluj')), web = el('button', '', 'koofr.eu');
+    CLOUDS.forEach((c, i) => pick.append(Object.assign(el('option', '', c[0]), { value: i }))); const url = f('cu', T('Adres serwera'), 'url'), user = f('cn', T('E-mail albo nazwa użytkownika'), 'text'), pass = f('cw', T('Hasło aplikacji'), 'password');
+    const set = () => { const c = CLOUDS[pick.value]; url.hidden = !!c[1]; url.lastChild.value = c[1]; web.hidden = pick.value !== '0'; help.textContent = T(pick.value === '0' ? 'Załóż darmowe konto Koofr i połącz w nim Dysk Google, OneDrive albo Dropbox. Potem w ustawieniach konta Koofr utwórz hasło aplikacji i wpisz je tutaj. Koofr to osobna firma, a Twoje pliki przechodzą przez jej serwery.' : 'Adres WebDAV i hasło aplikacji znajdziesz w ustawieniach swojej chmury albo dysku sieciowego.'); };
+    pick.onchange = set; set(); web.onclick = () => window.PakerAndroid.openUrl('https://koofr.eu/'); no.onclick = () => d.close(); err.hidden = true;
+    const form = el('form', '', el('h2', '', T('Dodaj chmurę')), el('label', '', T('Usługa'), pick), help, web, url, user, pass, err, el('div', 'btns', no, yes)); yes.type = 'submit'; form.onsubmit = async v => {
+      v.preventDefault(); const c = CLOUDS[pick.value], u = url.lastChild.value.trim(); if (!u || !user.lastChild.value.trim() || !pass.lastChild.value) return; yes.disabled = true; yes.textContent = '…'; err.hidden = true;
+      try { const p = await api('cloudAdd', c[2] || u.replace(/^https?:\/\//, '').split('/')[0], u, user.lastChild.value, pass.lastChild.value); d.close(); places = await api('places'); go(p); } catch (e) { err.textContent = T(ERR[e.message] || 'Nie udało się wykonać tej operacji.'); err.hidden = false; } finally { yes.disabled = false; yes.textContent = T('Połącz'); }
+    };
+    d.replaceChildren(form); d.showModal(); pick.focus();
+  }
+  async function forget(p) { if (await ask(T('Odłącz chmurę'), p.name, null, T('Odłącz chmurę'))) { await api('cloudForget', p.path); clip = null; for (const x of panes) if (inCloud(x.where) && (x.where + '/').startsWith(p.path + '/')) x.where = null; go(null); if (dual) again(other()); } }
 
   /* ---------- menu ---------- */
   const closeMenu = () => { $('#menu').hidden = true; };
@@ -159,7 +177,7 @@
   const fileMenu = (e, x, y) => menu([...(A.where === BIN ? [] : [['open', T('Otwórz'), () => { A.sel.clear(); paint(); open(e); }]]), ...actions().map(([i, t, f]) => [i, T(t), f])], x, y);
   $('#more').onclick = v => {
     const r = v.currentTarget.getBoundingClientRect(), mark = s => sort === s ? 'check' : 'sort', by = s => () => { sort = s; mem.set('sort', s); renderAll(); };
-    menu(A.where === BIN ? [['all', T('Zaznacz wszystko'), all], ['bin', T('Usuń na zawsze'), () => wipe(A.shown.map(e => e.p))]] : [['plus', T('Nowy folder'), mkdir], ['all', T('Zaznacz wszystko'), all], [hidden ? 'check' : 'eye', T('Ukryte pliki'), () => { hidden = !hidden; mem.set('hidden', hidden); renderAll(); }], null, T('Sortuj według'), [mark('n'), T('Nazwa'), by('n')], [mark('t'), T('Data'), by('t')], [mark('s'), T('Rozmiar'), by('s')]], r.right, r.bottom);
+    menu(A.where === BIN ? [['all', T('Zaznacz wszystko'), all], ['bin', T('Usuń na zawsze'), () => wipe(A.shown.map(e => e.p))]] : [['plus', T('Nowy folder'), mkdir], ['all', T('Zaznacz wszystko'), all], [hidden ? 'check' : 'eye', T('Ukryte pliki'), () => { hidden = !hidden; mem.set('hidden', hidden); renderAll(); }], ...(inCloud(A.where) ? [['x', T('Odłącz chmurę'), () => forget(rootOf(A.where))]] : []), null, T('Sortuj według'), [mark('n'), T('Nazwa'), by('n')], [mark('t'), T('Data'), by('t')], [mark('s'), T('Rozmiar'), by('s')]], r.right, r.bottom);
   };
   const all = () => { A.sel = new Set(A.shown.map(e => pathOf(e))); paint(); };
   addEventListener('pointerdown', e => { if (!$('#menu').hidden && !$('#menu').contains(e.target)) { closeMenu(); if (A.sel.size === 1 && !e.target.closest('#act,.row')) { A.sel.clear(); paint(); } } }, true);
@@ -171,13 +189,16 @@
   $('#cx').onclick = () => { clip = null; bars(); }; $('#js').onclick = () => N.stop();
   $('#cp').onclick = async () => { const c = clip; if (await work(c.move ? 'Przenoszenie' : 'Kopiowanie', () => api('transfer', c.paths, A.where, c.move)) && clip === c) { clip = null; bars(); } };
   window.pakerBack = () => {
-    if ($('#dlg').open) { $('#dlg').close('no'); return true; } if (!$('#menu').hidden) { closeMenu(); return true; } if (A.sel.size) { A.sel.clear(); paint(); return true; } if (A.q != null) { endSearch(); return true; }
+    if ($('#cloud').open) { $('#cloud').close(); return true; } if ($('#dlg').open) { $('#dlg').close('no'); return true; } if (!$('#menu').hidden) { closeMenu(); return true; } if (A.sel.size) { A.sel.clear(); paint(); return true; } if (A.q != null) { endSearch(); return true; }
     if (A.where === null) return false; go(upper(A.where)); return true;
   };
+  /* pilot telewizora: Menu (albo przytrzymane OK) otwiera menu zaznaczonego pliku */
+  addEventListener('contextmenu', v => { const r = v.target.closest?.('.row'); if (r) { v.preventDefault(); r.querySelector('.dots')?.click(); } });
+  window.pakerMenu = () => { const a = document.activeElement, r = a?.closest?.('.row'); if (r) { r.querySelector('.dots')?.click(); $('#menu button')?.focus(); } else if (!$('#more').hidden) $('#more').click(); };
   /* powrót z ustawień Androida albo z innego programu */
   let had = N.granted(); window.fileState = ok => {
     const on = panes.filter(s => s === A || dual);
-    if (ok !== had) { had = ok; for (const s of on) { if (ok) go(null, false, s); else { s.where = null; s.found = s.q = null; s.sel.clear(); s.turn++; render(s); } } } else if (ok && !busy && !$('#dlg').open) for (const s of on) if (s.where !== null && !s.sel.size && !s.found) go(s.where, true, s);
+    if (ok !== had) { had = ok; for (const s of on) { if (ok) go(null, false, s); else { s.where = null; s.found = s.q = null; s.sel.clear(); s.turn++; render(s); } } } else if (ok && !busy && !$('#dlg').open && !$('#cloud').open) for (const s of on) if (s.where !== null && !s.sel.size && !s.found && !inCloud(s.where)) go(s.where, true, s);
   };
 
   document.documentElement.lang = lang; document.title = $('#title').textContent = NAMES[lang]; $('#tag').textContent = T('zajrzy do każdego folderu');

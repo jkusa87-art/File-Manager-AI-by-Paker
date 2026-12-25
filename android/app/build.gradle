@@ -8,7 +8,7 @@ android {
   testInstrumentationRunner 'io.github.jkusa87art.filemanager.PhoneTest'
   targetSdk 35
   versionCode 1200
-  versionName '0.12.0'
+  versionName '0.13.0'
  }
  signingConfigs { paker { // wspólny klucz rodziny Paker, w GitHub Actions z sekretów
   def ks = System.getenv('PAKER_KS_FILE')
@@ -21,3 +21,4 @@ android {
 def wspolne = tasks.register('pakerAssets', Copy) { from '../../shared'; into "$buildDir/paker" }
 tasks.named('preBuild') { dependsOn wspolne }
 tasks.configureEach { if (it.name ==~ /(merge|package|compress|generate).*Assets|.*[Ll]int.*/) dependsOn(wspolne) }
+dependencies { implementation 'com.squareup.okhttp3:okhttp:4.12.0' } // chmury przez WebDAV

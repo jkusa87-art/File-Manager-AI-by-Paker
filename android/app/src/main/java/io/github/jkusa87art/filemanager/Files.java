@@ -60,7 +60,7 @@ final class Files {
   throw new Fail("path");
  }
  private File root(File f)throws IOException,Fail{for(File r:roots()){String b=r.getCanonicalPath();if((f.getPath()+"/").startsWith(b+"/"))return new File(b);}throw new Fail("path");}
- private File item(String path)throws Fail,IOException{File f=at(path);if(f.equals(root(f)))throw new Fail("path");if(!f.exists())throw new Fail("missing");return f;}
+ File item(String path)throws Fail,IOException{File f=at(path);if(f.equals(root(f)))throw new Fail("path");if(!f.exists())throw new Fail("missing");return f;}
 
  /* ---------- lista ---------- */
  private static JSONObject row(File f)throws JSONException{boolean d=f.isDirectory();return new JSONObject().put("n",f.getName()).put("d",d).put("s",d?-1:f.length()).put("t",f.lastModified());}
@@ -89,7 +89,7 @@ final class Files {
  }
 
  /* ---------- nazwy ---------- */
- private static String name(String n)throws Fail{
+ static String name(String n)throws Fail{
   n=n==null?"":n.trim();
   if(n.isEmpty()||n.equals(".")||n.equals("..")||n.getBytes(StandardCharsets.UTF_8).length>240||n.matches("(?s).*[/\\\\:*?\"<>|\\x00-\\x1f].*"))throw new Fail("name");
   return n;
@@ -137,8 +137,8 @@ final class Files {
   }
   to.setLastModified(from.lastModified());
  }
- private static void erase(File f){if(f.isDirectory()){File[] all=f.listFiles();if(all!=null)for(File x:all)erase(x);}f.delete();}
- private void scan(File... files){List<String> p=new ArrayList<>();for(File f:files){p.add(f.getPath());if(f.isDirectory()){File[] all=f.listFiles();if(all!=null)for(int i=0;i<Math.min(all.length,300);i++)p.add(all[i].getPath());}}MediaScannerConnection.scanFile(context,p.toArray(new String[0]),null,null);}
+ static void erase(File f){if(f.isDirectory()){File[] all=f.listFiles();if(all!=null)for(File x:all)erase(x);}f.delete();}
+ void scan(File... files){List<String> p=new ArrayList<>();for(File f:files){p.add(f.getPath());if(f.isDirectory()){File[] all=f.listFiles();if(all!=null)for(int i=0;i<Math.min(all.length,300);i++)p.add(all[i].getPath());}}MediaScannerConnection.scanFile(context,p.toArray(new String[0]),null,null);}
 
  /* ---------- kosz: na tym samym nośniku, z zapisanym miejscem pochodzenia ---------- */
  int remove(JSONArray paths)throws Exception{

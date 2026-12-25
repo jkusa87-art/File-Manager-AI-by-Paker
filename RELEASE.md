@@ -1,5 +1,5 @@
-## Menedżer plików by Paker 0.12.0
+## Menedżer plików by Paker 0.13.0
 
-Telefon: wraca drugie okno. Przycisk w pasku pod nazwą otwiera dwa foldery naraz (w pionie jeden nad drugim, w poziomie obok siebie), a „Kopiuj” i „Przenieś” działają od razu do drugiego okna.
+Chmury na Androidzie: Dysk Google, OneDrive i Dropbox przez darmowe konto Koofr, a także Nextcloud, pCloud, HiDrive i dysk sieciowy (WebDAV) – przeglądanie, kopiowanie w obie strony, otwieranie, szukanie i usuwanie. Program działa na Android TV i w całości obsłużysz go pilotem.
 
-Phone: the second window is back. The button in the bar below the name opens two folders at once (one above the other upright, side by side in landscape), and “Copy” and “Move” go straight to the other window.
+Clouds on Android: Google Drive, OneDrive and Dropbox through a free Koofr account, plus Nextcloud, pCloud, HiDrive and network drives (WebDAV) – browse, copy both ways, open, search and delete. The app runs on Android TV and works entirely with the remote.
