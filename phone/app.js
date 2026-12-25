@@ -34,6 +34,7 @@
   const PLACE = { phone: ['phone', 'Pamięć telefonu'], card: ['card', 'Karta pamięci'], download: ['down', 'Pobrane'], camera: ['cam', 'Aparat'], pictures: ['pic', 'Obrazy'], movies: ['video', 'Filmy'], music: ['music', 'Muzyka'], documents: ['text', 'Dokumenty'], cloud: ['cloud', 'Chmura'] };
   const inCloud = p => typeof p === 'string' && p.startsWith('chmura:/');
   const pname = p => p.kind === 'cloud' ? p.name : T(PLACE[p.kind][1]) + (p.name ? ' ' + p.name : ''), BIN = ':kosz', CLOUD = ':chmury';
+  let held = false; // wiersz zaznaczony przytrzymaniem: puszczenie palca nie może go odznaczyć (po zaznaczeniu wiersze są już nowe)
   const pathOf = (e, s = A) => e.p || s.where + '/' + e.n, picked = () => A.shown.filter(e => A.sel.has(pathOf(e)));
   const isRoot = p => places.some(x => x.path === p && (x.total != null || x.kind === 'cloud')), upper = p => p === BIN || p === CLOUD ? null : isRoot(p) ? (inCloud(p) ? CLOUD : null) : p.slice(0, p.lastIndexOf('/'));
   const label = p => { if (p === null) return N.granted() ? T('Pamięć telefonu') : ''; if (p === BIN) return T('Kosz'); if (p === CLOUD) return T('Chmury'); const r = places.find(x => x.path === p); return r ? pname(r) : p.split('/').pop(); };
@@ -75,7 +76,7 @@
     if (!on && where !== BIN && !inCloud(p) && /^(pic|video|app)$/.test(k) && !/\.svg$/i.test(e.n)) { pic.dataset.p = p; eye.observe(pic); }
     const info = where === BIN ? e.from : [e.d ? '' : size(e.s), e.t ? when(e.t) : ''].filter(Boolean).join(' · ') + (e.p && where !== BIN ? ' · ' + e.p.slice((rootOf(e.p)?.path || '').length + 1, -e.n.length - 1) : '');
     const r = el('button', 'row' + (e.d ? ' dir' : '') + (on ? ' on' : ''), pic, el('span', 'tx', el('b', '', e.n), el('small', '', info)), sel.size ? null : dots); r.dataset.p = p;
-    let hold, held = false, at;
+    let hold, at;
     r.onpointerdown = v => { held = false; at = [v.clientX, v.clientY]; hold = setTimeout(() => { held = true; navigator.vibrate?.(15); pick(e, s); }, 450); };
     r.onpointermove = v => { if (at && Math.hypot(v.clientX - at[0], v.clientY - at[1]) > 10) clearTimeout(hold); };
     r.onpointerup = r.onpointercancel = r.onpointerleave = () => clearTimeout(hold); r.oncontextmenu = v => v.preventDefault();
@@ -202,7 +203,8 @@
     if (A.where === null) return false; go(upper(A.where)); return true;
   };
   /* pilot telewizora: Menu (albo przytrzymane OK) otwiera menu zaznaczonego pliku */
-  addEventListener('contextmenu', v => { const r = v.target.closest?.('.row'); if (r) { v.preventDefault(); r.querySelector('.dots')?.click(); } });
+  let touched = 0; addEventListener('pointerdown', v => { held = false; if (v.pointerType !== 'mouse') touched = Date.now(); }, true); // palec: przytrzymanie zaznacza, więc menu systemowe nic tu nie robi
+  addEventListener('contextmenu', v => { if (Date.now() - touched < 3000) { v.preventDefault(); return; } const r = v.target.closest?.('.row'); if (r) { v.preventDefault(); r.querySelector('.dots')?.click(); } });
   window.pakerMenu = () => { const a = document.activeElement, r = a?.closest?.('.row'); if (r) { r.querySelector('.dots')?.click(); $('#menu button')?.focus(); } else if (!$('#more').hidden) $('#more').click(); };
   /* powrót z ustawień Androida albo z innego programu */
   let had = N.granted(); window.fileState = ok => {

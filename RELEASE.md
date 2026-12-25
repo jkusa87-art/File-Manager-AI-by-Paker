@@ -1,5 +1,5 @@
-## Menedżer plików by Paker 0.13.1
+## Menedżer plików by Paker 0.13.2
 
-Nowa ikona i animacja programu. Na telewizorze klawiatura ekranowa otwiera się dopiero po naciśnięciu OK na polu tekstowym.
+Telefon: przytrzymanie palcem znów zaznacza plik albo folder, a kolejne dotknięcia dodają następne.
 
-New app icon and animation. On a TV the on-screen keyboard opens only after pressing OK on a text field.
+Phone: a long press selects a file or folder again, and further taps add more.
