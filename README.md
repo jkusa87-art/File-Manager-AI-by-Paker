@@ -1,5 +1,5 @@
 <!-- PAKER:START -->
-<p align="center"><a href="https://pakersoft.com/?app=file-manager-ai"><img src=".github/readme/baner-pl.png" width="100%" alt="Menedżer plików by Paker – pliki i duplikaty w wybranym folderze (wersja testowa)"></a></p>
+<p align="center"><a href="https://pakersoft.com/?app=file-manager-ai"><img src=".github/readme/baner-pl.png" width="100%" alt="Menedżer plików by Paker – dwa panele: kopiuj, przenoś i pakuj pliki (wersja testowa)"></a></p>
 
 <p align="center"><b>🇵🇱 Polski</b> &nbsp;|&nbsp; <a href="README.en.md">🇬🇧 English</a></p>
 
@@ -13,9 +13,9 @@
 
 # Menedżer plików by Paker
 
-**Pliki i duplikaty w wybranym folderze (wersja testowa).**
+**Dwa panele: kopiuj, przenoś i pakuj pliki (wersja testowa).**
 
-Przeglądaj i kopiuj pliki oraz wyszukuj duplikaty. Za Twoją zgodą aplikacja lokalnie podpowie narzędzia Paker na podstawie rozszerzenia wybranego pliku.
+Menedżer plików z dwoma panelami. Przeciągaj pliki i foldery między panelami, kopiuj, przenoś, zmieniaj nazwy i pakuj do ZIP. Prawy przycisk myszy i klawisze F2–F8 pod ręką.
 
 ## 📥 Pobierz
 
@@ -51,7 +51,7 @@ Coś nie działa albo czegoś brakuje? **[Napisz albo nagraj wiadomość głosow
   <a href="https://pakersoft.com/?app=radio"><img src="https://pakersoft.com/banner/radio.png" width="48" height="48" alt="Radio by Paker" title="Radio by Paker"></a>
   <a href="https://pakersoft.com/?app=iptv"><img src="https://pakersoft.com/banner/iptv.png" width="48" height="48" alt="IPTV by Paker" title="IPTV by Paker"></a>
   <a href="https://pakersoft.com/?app=wifi-scanner"><img src="https://pakersoft.com/banner/wifi-scanner.png" width="48" height="48" alt="Skaner Wi-Fi by Paker" title="Skaner Wi-Fi by Paker"></a>
-  <a href="https://pakersoft.com/?app=remote"><img src="https://pakersoft.com/banner/remote.png" width="48" height="48" alt="Pomoc Zdalna by Paker" title="Pomoc Zdalna by Paker"></a>
+  <a href="https://pakersoft.com/?app=remote"><img src="https://pakersoft.com/banner/remote.png" width="48" height="48" alt="Pomoc i Dostęp Zdalny by Paker" title="Pomoc i Dostęp Zdalny by Paker"></a>
   <a href="https://pakersoft.com/?app=hardcheck"><img src="https://pakersoft.com/banner/hardcheck.png" width="48" height="48" alt="HardCheck by Paker" title="HardCheck by Paker"></a>
   <a href="https://pakersoft.com/?app=qr"><img src="https://pakersoft.com/banner/qr.png" width="48" height="48" alt="QR Skaner i Generator by Paker" title="QR Skaner i Generator by Paker"></a>
 </p>

@@ -1,5 +1,5 @@
 <!-- PAKER:START -->
-<p align="center"><a href="https://pakersoft.com/?app=file-manager-ai"><img src=".github/readme/baner-en.png" width="100%" alt="File Manager by Paker – files and duplicates in a folder you choose (test version)"></a></p>
+<p align="center"><a href="https://pakersoft.com/?app=file-manager-ai"><img src=".github/readme/baner-en.png" width="100%" alt="File Manager by Paker – two panes: copy, move and pack files (test version)"></a></p>
 
 <p align="center"><a href="README.md">🇵🇱 Polski</a> &nbsp;|&nbsp; <b>🇬🇧 English</b></p>
 
@@ -13,9 +13,9 @@
 
 # File Manager by Paker
 
-**Files and duplicates in a folder you choose (test version).**
+**Two panes: copy, move and pack files (test version).**
 
-Browse and copy files and find duplicates. With your permission, the app suggests Paker tools locally based on the selected file’s extension.
+A two-pane file manager. Drag files and folders between panes, copy, move, rename and pack to ZIP. Right-click menu and F2–F8 keys at hand.
 
 ## 📥 Download
 
@@ -51,7 +51,7 @@ Something not working or missing? **[Write or record a voice message](https://pa
   <a href="https://pakersoft.com/?app=radio"><img src="https://pakersoft.com/banner/radio.png" width="48" height="48" alt="Radio by Paker" title="Radio by Paker"></a>
   <a href="https://pakersoft.com/?app=iptv"><img src="https://pakersoft.com/banner/iptv.png" width="48" height="48" alt="IPTV by Paker" title="IPTV by Paker"></a>
   <a href="https://pakersoft.com/?app=wifi-scanner"><img src="https://pakersoft.com/banner/wifi-scanner.png" width="48" height="48" alt="WiFi Scanner by Paker" title="WiFi Scanner by Paker"></a>
-  <a href="https://pakersoft.com/?app=remote"><img src="https://pakersoft.com/banner/remote.png" width="48" height="48" alt="Remote Help by Paker" title="Remote Help by Paker"></a>
+  <a href="https://pakersoft.com/?app=remote"><img src="https://pakersoft.com/banner/remote.png" width="48" height="48" alt="Remote Help and Access by Paker" title="Remote Help and Access by Paker"></a>
   <a href="https://pakersoft.com/?app=hardcheck"><img src="https://pakersoft.com/banner/hardcheck.png" width="48" height="48" alt="HardCheck by Paker" title="HardCheck by Paker"></a>
   <a href="https://pakersoft.com/?app=qr"><img src="https://pakersoft.com/banner/qr.png" width="48" height="48" alt="QR Scanner and Generator by Paker" title="QR Scanner and Generator by Paker"></a>
 </p>
