@@ -1,5 +1,5 @@
-## Menedżer plików by Paker 0.13.2
+## Menedżer plików by Paker 0.13.3
 
-Telefon: przytrzymanie palcem znów zaznacza plik albo folder, a kolejne dotknięcia dodają następne.
+Telewizor: pola tekstowe mają klawiaturę z literami od a do z, wygodną z pilota. Otwiera ją przycisk OK, a zamyka Wstecz. Są też cyfry, znaki, duże i polskie litery.
 
-Phone: a long press selects a file or folder again, and further taps add more.
+TV: text fields get an a to z keyboard made for the remote. OK opens it and Back closes it. Digits, symbols, capitals and accented letters are included.
