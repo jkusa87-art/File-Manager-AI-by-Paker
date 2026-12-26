@@ -4,7 +4,7 @@ ManifestDPIAware true
 !define APPNAME "File Manager by Paker"
 !define EXE "File Manager by Paker.exe"
 !ifndef VERSION
-  !define VERSION "0.13.4"
+  !define VERSION "0.13.5"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "dist\win-unpacked"

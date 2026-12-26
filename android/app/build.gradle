@@ -7,8 +7,8 @@ android {
   minSdk 26
   testInstrumentationRunner 'io.github.jkusa87art.filemanager.PhoneTest'
   targetSdk 35
-  versionCode 1304
-  versionName '0.13.4'
+  versionCode 1305
+  versionName '0.13.5'
  }
  signingConfigs { paker { // wspólny klucz rodziny Paker, w GitHub Actions z sekretów
   def ks = System.getenv('PAKER_KS_FILE')
