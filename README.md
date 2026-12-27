@@ -8,6 +8,7 @@
   <a href="https://github.com/jkusa87-art/File-Manager-AI-by-Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/File-Manager-AI-by-Paker/total?label=pobrania&style=for-the-badge" alt="Liczba pobrań"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/licencja-GPL%20v3-green?style=for-the-badge" alt="GPL v3"></a>
   <img src="https://img.shields.io/badge/działa%20na-Windows%20%7C%20Android%20%7C%20Linux-blue?style=for-the-badge" alt="Windows | Android | Linux">
+  <a href="https://pakersoft.com/pomoc/?app=file-manager-ai&lang=pl"><img src="https://img.shields.io/badge/instrukcja-jak%20to%20działa-7c3aed?style=for-the-badge" alt="Instrukcja: jak to działa"></a>
   <a href="https://pakersoft.com/?app=file-manager-ai"><img src="https://img.shields.io/badge/strona-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
 </p>
 
@@ -30,6 +31,16 @@ Zawsze najnowsza wersja. Za darmo i bez konta.
 Windows może pokazać ostrzeżenie SmartScreen, bo pliki nie mają płatnego podpisu cyfrowego. Sumy kontrolne są w pliku `SHA256SUMS.txt` przy wydaniu.
 
 Wszystkie programy zainstalujesz i zaktualizujesz jednym kliknięciem w **[Menedżerze Paker](https://github.com/jkusa87-art/Paker-Menedzer)**.
+
+## 🎬 Jak to działa
+
+Krótkie animowane instrukcje krok po kroku, do obejrzenia albo przeczytania: **[zobacz wszystkie](https://pakersoft.com/pomoc/?app=file-manager-ai&lang=pl)**.
+
+- [Kopiuj między folderami](https://pakersoft.com/pomoc/?app=file-manager-ai&lang=pl&g=0)
+- [Co zajmuje miejsce](https://pakersoft.com/pomoc/?app=file-manager-ai&lang=pl&g=1)
+- [Znajdź plik](https://pakersoft.com/pomoc/?app=file-manager-ai&lang=pl&g=2)
+- [Zmień wiele nazw naraz](https://pakersoft.com/pomoc/?app=file-manager-ai&lang=pl&g=3)
+- [Spakuj i rozpakuj](https://pakersoft.com/pomoc/?app=file-manager-ai&lang=pl&g=4)
 
 ## 💬 Uwagi i pomysły
 
