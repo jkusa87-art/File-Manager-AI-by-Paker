@@ -1,5 +1,6 @@
 'use strict';
 const {app,BrowserWindow,ipcMain,Menu,shell,nativeImage}=require('electron');
+require('./menu-pol.js'); // Wklej pod prawym przyciskiem
 const fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:child_process');
 const O=require('./ops.cjs');
 const web=url=>{try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}};
