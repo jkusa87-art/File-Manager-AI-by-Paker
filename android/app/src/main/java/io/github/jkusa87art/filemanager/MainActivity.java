@@ -50,6 +50,12 @@ public class MainActivity extends Activity {
  }
  /** Strona Paker i uwagi otwierają się w przeglądarce; okno programu nie łączy się z internetem, a z chmurą rozmawia tylko Dav.java. */
  private class Links{
+  @JavascriptInterface public String version(){try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception e){return "";}}
+  /** „Aktualizuj” przy nowej wersji: Menedżer aplikacji Paker instaluje sam; bez niego program otwiera plik z wydania. */
+  @JavascriptInterface public boolean openManager(){
+   String p="io.github.jkusa87art.pakermenedzer";Intent i=getPackageManager().getLaunchIntentForPackage(p);if(i==null)i=getPackageManager().getLeanbackLaunchIntentForPackage(p);if(i==null)return false;
+   final Intent go=i;runOnUiThread(()->{try{startActivity(go);}catch(android.content.ActivityNotFoundException e){/* brak programu */}});return true;
+  }
   @JavascriptInterface public void openUrl(String url){
    Uri u=Uri.parse(url==null?"":url);
    if(!"https".equals(u.getScheme())||!("koofr.eu".equals(u.getHost())||"pakersoft.com".equals(u.getHost())||"github.com".equals(u.getHost())))return;
