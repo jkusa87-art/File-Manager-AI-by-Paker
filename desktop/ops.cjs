@@ -21,7 +21,9 @@ async function list(dir){
  }));
  return out;
 }
-async function free(dir){try{const s=await fsp.statfs(full(dir));return {free:s.bavail*s.bsize,total:s.blocks*s.bsize};}catch{return null;}}
+/* Electron 22 (wydanie dla starszych Windows) nie ma statfs: wolne miejsce podaje wtedy wmic */
+const oldFree=dir=>new Promise(ok=>{const d=/^([a-z]:)/i.exec(full(dir));if(!win||!d)return ok(null);require('node:child_process').execFile('wmic.exe',['logicaldisk','where',`DeviceID='${d[1]}'`,'get','FreeSpace,Size','/value'],{windowsHide:true,timeout:8000},(e,out)=>{const n=k=>+(new RegExp(k+'=(\\d+)').exec(String(out||''))||[])[1];ok(!e&&n('Size')?{free:n('FreeSpace'),total:n('Size')}:null);});});
+async function free(dir){if(!fsp.statfs)return oldFree(dir);try{const s=await fsp.statfs(full(dir));return {free:s.bavail*s.bsize,total:s.blocks*s.bsize};}catch{return null;}}
 
 async function unique(p){
  const e=path.extname(p),b=p.slice(0,p.length-e.length);let n=2,q=p;

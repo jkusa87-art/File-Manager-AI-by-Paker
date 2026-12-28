@@ -1,5 +1,6 @@
 'use strict';
 const {app,BrowserWindow,ipcMain,Menu,shell,nativeImage}=require('electron');
+require('./starsze.cjs'); // Electron 22 w wydaniu dla starszych Windows
 require('./menu-pol.js'); // Wklej pod prawym przyciskiem
 const fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:child_process');
 const O=require('./ops.cjs');

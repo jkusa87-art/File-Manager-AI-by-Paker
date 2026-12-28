@@ -25,6 +25,7 @@ Zawsze najnowsza wersja. Za darmo i bez konta.
 | System | Plik |
 |---|---|
 | **Windows 10 i 11** | [`FileManager-Windows.exe`](https://github.com/jkusa87-art/File-Manager-AI-by-Paker/releases/latest/download/FileManager-Windows.exe) |
+| **Windows 7, 8.1 i komputery 32-bitowe** (wersja testowa) | [`FileManager-Windows7.exe`](https://github.com/jkusa87-art/File-Manager-AI-by-Paker/releases/latest/download/FileManager-Windows7.exe) – niesprawdzone na prawdziwym Windows 7 |
 | **Android** | [`FileManager-Android.apk`](https://github.com/jkusa87-art/File-Manager-AI-by-Paker/releases/latest/download/FileManager-Android.apk) |
 | **Linux** | [`FileManager-Linux.AppImage`](https://github.com/jkusa87-art/File-Manager-AI-by-Paker/releases/latest/download/FileManager-Linux.AppImage) |
 

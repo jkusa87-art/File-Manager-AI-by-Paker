@@ -15,3 +15,4 @@ artifacts/
 installer/uninstall-files.nsh
 installer/*Setup*.exe
 shots/
+dist-win7/

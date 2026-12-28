@@ -1,11 +1,5 @@
-## Menedżer plików by Paker 0.14.0
+## Menedżer plików by Paker 0.15.0
 
-- **Karty:** kilka folderów w jednym panelu (Ctrl+T, środkowy przycisk myszy na folderze). Program pamięta je po zamknięciu.
-- **Szuflada:** zbierz pliki z różnych folderów (Ctrl+B albo przeciągnij na dół okna), a potem skopiuj lub przenieś je wszystkie naraz.
-- **Widok ikon** z miniaturami zdjęć, filmów, PDF i innych plików, dla których system ma miniatury (Ctrl+I).
-- **Rozmiary folderów:** jednym kliknięciem policzysz je i ułożysz od największego (Ctrl+L).
+Nowość: osobny plik `FileManager-Windows7.exe` dla starszych komputerów – 32-bitowy, dla Windows 7, 8.1, 10 i 11 (wersja testowa). Nie był sprawdzony na prawdziwym Windows 7, tylko na nowszym Windows. Archiwa ZIP otwiera i tworzy; do RAR i 7z potrzebuje Windows 10 lub nowszego. Korzysta ze starszego silnika bez nowych poprawek bezpieczeństwa, więc na Windows 10 i 11 (64 bity) wybierz zwykły `FileManager-Windows.exe`.
 
-- **Tabs:** several folders in one pane (Ctrl+T, middle-click a folder). They are remembered after closing.
-- **Drawer:** gather files from different folders (Ctrl+B or drag to the bottom of the window), then copy or move them all at once.
-- **Icon view** with thumbnails of pictures, videos, PDFs and other files the system has thumbnails for (Ctrl+I).
-- **Folder sizes:** calculate them with one click and sort from the largest (Ctrl+L).
+New: a separate `FileManager-Windows7.exe` for older computers – 32-bit, for Windows 7, 8.1, 10 and 11 (test version). It has not been checked on a real Windows 7, only on a newer Windows. It opens and creates ZIP archives; RAR and 7z need Windows 10 or later. It uses an older engine without new security fixes, so on 64-bit Windows 10 and 11 choose the regular `FileManager-Windows.exe`.
