@@ -13,7 +13,9 @@ function places(){
  return out;
 }
 const icons=new Map(),OWN=/\.(exe|lnk|ico|url|msi|scr|cpl)$/i;
-async function icon(p){const k=OWN.test(p)?p:path.extname(p).toLowerCase()||'*';if(!icons.has(k)){if(icons.size>3000)icons.clear();icons.set(k,app.getFileIcon(p,{size:'small'}).then(i=>i.isEmpty()?'':i.toDataURL(),()=>''));}return icons.get(k);}
+async function icon(p,big){const k=(big?'L:':'')+(OWN.test(p)?p:path.extname(p).toLowerCase()||'*');if(!icons.has(k)){if(icons.size>3000)icons.clear();icons.set(k,app.getFileIcon(p,{size:big?'normal':'small'}).then(i=>i.isEmpty()?'':i.toDataURL(),()=>''));}return icons.get(k);}
+/** Miniatura z systemu Windows (zdjęcie, klatka filmu, strona PDF, okładka); na Linuksie tylko obrazy. */
+async function thumb(p){try{let i;if(process.platform==='linux'){if(!/\.(png|jpe?g|gif|webp|bmp)$/i.test(p)||(await fs.promises.stat(p)).size>4e7)return '';i=nativeImage.createFromPath(p);if(i.isEmpty())return '';const z=i.getSize();i=i.resize(z.width>z.height?{width:Math.min(192,z.width)}:{height:Math.min(192,z.height)});}else i=await nativeImage.createThumbnailFromPath(p,{width:192,height:192});return i.isEmpty()?'':i.toDataURL();}catch{return '';}}
 Menu.setApplicationMenu(null);
 if(!app.requestSingleInstanceLock())app.quit();
 else app.whenReady().then(()=>{
@@ -37,7 +39,7 @@ else app.whenReady().then(()=>{
  const actions={
   places,home:()=>({desktop:app.getPath('desktop'),documents:app.getPath('documents'),sep:path.sep,windows:process.platform==='win32'}),
   list:p=>O.list(p),free:p=>O.free(p),exists:p=>fs.existsSync(O.full(p)),
-  icons:list=>Promise.all(texts(list).slice(0,200).map(p=>icon(O.full(p)))),
+  icons:(list,big)=>Promise.all(texts(list).slice(0,200).map(p=>icon(O.full(p),big===true))),thumbs:list=>Promise.all(texts(list).slice(0,12).map(p=>thumb(O.full(p)))),
   open:async p=>{const e=await shell.openPath(O.full(p));if(e)throw Object.assign(Error(e),{code:'open'});return true;},
   edit:p=>{p=O.full(p);if(process.platform!=='win32')return actions.open(p);return new Promise((ok,no)=>{const c=spawn('notepad.exe',[p],{detached:true,stdio:'ignore'});c.on('spawn',()=>{c.unref();ok(true);});c.on('error',no);});},
   reveal:p=>{shell.showItemInFolder(O.full(p));return true;},
@@ -50,6 +52,7 @@ else app.whenReady().then(()=>{
   pack:(src,zip)=>run('pack',j=>O.pack(texts(src),zip,j)),extract:(f,dst)=>run('extract',j=>O.extract(f,dst,j)),
   search:(d,o)=>run('search',j=>O.search(d,{name:String(o.name||''),text:String(o.text||'')},j,f=>send({type:'found',...f}))),
   analyze:d=>run('analyze',j=>O.analyze(d,j)),sizeOf:src=>run('size',j=>O.sizeOf(texts(src),j)),
+  sizesOf:src=>run('size',async j=>{const l=texts(src),out=[];j.files=l.length;for(const p of l){j.name=p;j.tell();const v=await O.sizeOf([p],j);if(j.stopped)break;out.push([p,v.bytes]);j.ready++;}return out;}),
   view:p=>O.view(p),
   answer:(a,all)=>{if(job?.wait&&['over','skip','both','stop'].includes(a)){if(all)job.all=a;const w=job.wait;job.wait=null;w(a);}return true;},
   stop:()=>{if(job){job.stopped=true;if(job.wait){const w=job.wait;job.wait=null;w('stop');}}return true;},
