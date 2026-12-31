@@ -1,7 +1,7 @@
 'use strict';
 (async()=>{
 const {T,lang,NAMES}=window.FM_I18N,$=s=>document.querySelector(s),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
-document.documentElement.lang=lang;document.title=$('#title').textContent=NAMES[lang];$('#ver').textContent='0.15.0';
+document.documentElement.lang=lang;document.title=$('#title').textContent=NAMES[lang];$('#ver').textContent='0.16.0';
 const ERR={access:'Brak dostępu. Plik jest w użyciu albo folder wymaga uprawnień administratora.',read:'Brak dostępu. Plik jest w użyciu albo folder wymaga uprawnień administratora.',space:'Za mało miejsca na dysku.',exists:'Taka nazwa już istnieje.',EEXIST:'Taka nazwa już istnieje.',name:'Ta nazwa ma niedozwolone znaki.',into:'Nie można włożyć folderu do niego samego.',archive:'Nie udało się otworzyć archiwum.',password:'Archiwum ma hasło. Otwórz je programem Paker.'};
 const errText=c=>T(ERR[c]||'Nie udało się wykonać tej operacji.');
 const call=async(m,...a)=>{const r=await window.fm.call(m,...a);if('err' in r)throw Object.assign(Error(r.err),{code:r.err});return r.ok;};
@@ -25,6 +25,14 @@ const I={
  cut:S(`<circle cx="6" cy="18" r="2.500" stroke="${R}"/><circle cx="18" cy="18" r="2.500" stroke="${R}"/>`+p('M7.500 16L17 4M16.500 16L7 4',M)),paste:S(p('M6 5h12v16H6zM9 3h6v4H9z',O,'#ffe7c9')),open:S(p('M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9',A)),info:S(`<circle cx="12" cy="12" r="8.500" stroke="${A}" fill="#dcebff"/>`+p('M12 11v5M12 8v.1',A)),term:S(p('M3 5h18v14H3z',M)+p('M7 9l3 3-3 3M12.500 15h4',G)),all:S(p('M4 12l4 4 8-9M12 15l1.500 1.500L21 8',G)),link:S(p('M9 15l6-6M10.500 6.500l1.500-1.500a4 4 0 0 1 6 6l-1.500 1.500M13.500 17.500L12 19a4 4 0 0 1-6-6l1.500-1.500',A)),upr:S(p('M7 20h7V7M9.500 11L14 6.500l4.500 4.500',G),16),
  tab:S(p('M3 8h7l2-3h9v15H3z',A,'#dcebff')+p('M12 11v6M9 14h6',G)),drawer:S(p('M3 5h18v14H3zM3 12h18',O,'#ffe7c9')+p('M10 8.500h4M10 15.500h4','#7a4b00')),grid:S(p('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',A,'#dcebff')),sizes:S(FOLDER+p('M8 17v-3M12 17v-6M16 17v-4.500',G))
 };
+/* ───── wygląd wspólny z Paskiem Zadań by Paker ───── */
+let pasek=await call('pasek').catch(()=>null);
+function look(){
+ const on=!!pasek&&store('pasek')!==false,root=document.documentElement;window.FM_MOTYWY.apply(on?pasek:null,root.dataset.theme==='dark');
+ if(on&&store('tryb')!==pasek.tryb&&window.PakerTheme){store('tryb',pasek.tryb);window.PakerTheme.set(['system','light','dark'][pasek.tryb]);} // tryb idzie za paskiem przy każdej zmianie w pasku; potem można go tu zmienić osobno
+ if(pasek)window.PakerProgramSettings={mount(box){const l=el('label'),c=el('input');l.id='fm-pasek';c.type='checkbox';c.checked=store('pasek')!==false;c.onchange=()=>{store('pasek',c.checked);if(c.checked)store('tryb',null);look();};l.append(c,T('Motyw, kolor i tryb jak w Pasku Zadań by Paker'));box.append(l);}};
+}
+new MutationObserver(look).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});look();if(document.readyState==='loading')addEventListener('DOMContentLoaded',look);
 const env=await call('home'),sep=env.sep,RH=20;
 const join=(d,n)=>d.endsWith(sep)?d+n:d+sep+n,baseOf=x=>{const t=x.replace(/[\\/]+$/,'');return t.slice(Math.max(t.lastIndexOf('/'),t.lastIndexOf('\\'))+1)||x;};
 const norm=x=>env.windows?x.replace(/[\\/]+$/,'').toLowerCase():x.replace(/\/+$/,'')||'/';
@@ -147,6 +155,7 @@ async function long(kind,...a){
 let onFound=null;
 window.fm.on(async m=>{
  if(m.type==='progress'&&wk){wk.n.textContent=m.name;if(m.total){wk.b.max=m.total;wk.b.value=Math.min(m.done,m.total);const sec=(Date.now()-wk.t)/1000;wk.s.textContent=short(m.done)+' / '+short(m.total)+(sec>1?' · '+short(m.done/sec)+'/s':'')+(m.files?' · '+m.ready+' / '+m.files:'');}else{wk.b.removeAttribute('value');wk.s.textContent='';}}
+ else if(m.type==='pasek'){pasek=m.pasek;look();}
  else if(m.type==='found')onFound?.(m);
  else if(m.type==='changed'){const q=P[m.pane];if(q&&!working&&!dlg.open)reload(q);}
  else if(m.type==='ask'){if(work.open)work.close();const all=el('label','chk'),c=el('input');c.type='checkbox';all.append(c,T('Zrób tak ze wszystkimi'));

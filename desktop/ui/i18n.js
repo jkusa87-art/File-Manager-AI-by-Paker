@@ -2,7 +2,8 @@
 /* pl|en|de|fr|es|it|pt|nl|cs|sk|uk|ru|tr|zh */
 window.FM_I18N=(()=>{const CODES=['pl','en','de','fr','es','it','pt','nl','cs','sk','uk','ru','tr','zh'];
 const NAMES={pl:'Menedżer plików by Paker',en:'File Manager by Paker',de:'Dateimanager by Paker',fr:'Gestionnaire de fichiers by Paker',es:'Gestor de archivos by Paker',it:'Gestore file by Paker',pt:'Gestor de ficheiros by Paker',nl:'Bestandsbeheer by Paker',cs:'Správce souborů by Paker',sk:'Správca súborov by Paker',uk:'Файловий менеджер by Paker',ru:'Файловый менеджер by Paker',tr:'Dosya Yöneticisi by Paker',zh:'文件管理器 by Paker'};
-const ROWS=`Podgląd|View|Ansehen|Afficher|Ver|Vedi|Ver|Bekijken|Zobrazit|Zobraziť|Перегляд|Просмотр|Görüntüle|查看
+const ROWS=`Motyw, kolor i tryb jak w Pasku Zadań by Paker|Theme, color and mode from Taskbar by Paker|Design, Farbe und Modus wie in Taskbar by Paker|Thème, couleur et mode de Taskbar by Paker|Tema, color y modo de Taskbar by Paker|Tema, colore e modalità di Taskbar by Paker|Tema, cor e modo do Taskbar by Paker|Thema, kleur en modus van Taskbar by Paker|Motiv, barva a režim z Taskbar by Paker|Motív, farba a režim z Taskbar by Paker|Тема, колір і режим із Taskbar by Paker|Тема, цвет и режим из Taskbar by Paker|Tema, renk ve mod Taskbar by Paker ile aynı|主题、颜色和模式与 Taskbar by Paker 一致
+Podgląd|View|Ansehen|Afficher|Ver|Vedi|Ver|Bekijken|Zobrazit|Zobraziť|Перегляд|Просмотр|Görüntüle|查看
 Edycja|Edit|Bearbeiten|Modifier|Editar|Modifica|Editar|Bewerken|Upravit|Upraviť|Редагувати|Правка|Düzenle|编辑
 Kopiuj|Copy|Kopieren|Copier|Copiar|Copia|Copiar|Kopiëren|Kopírovat|Kopírovať|Копіювати|Копировать|Kopyala|复制
 Przenieś|Move|Verschieben|Déplacer|Mover|Sposta|Mover|Verplaatsen|Přesunout|Presunúť|Перемістити|Переместить|Taşı|移动

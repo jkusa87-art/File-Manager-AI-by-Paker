@@ -3,7 +3,7 @@ const {app,BrowserWindow,ipcMain,Menu,shell,nativeImage}=require('electron');
 require('./starsze.cjs'); // Electron 22 w wydaniu dla starszych Windows
 require('./menu-pol.js'); // Wklej pod prawym przyciskiem
 const fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:child_process');
-const O=require('./ops.cjs');
+const O=require('./ops.cjs'),Pasek=require('./pasek.cjs');
 const web=url=>{try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}};
 /** Pulpit, Dokumenty, Pobrane, Obrazy, folder domowy i dyski. */
 function places(){
@@ -25,6 +25,7 @@ else app.whenReady().then(()=>{
  win.webContents.on('will-navigate',e=>e.preventDefault());
  app.on('second-instance',()=>{if(win.isDestroyed())return;if(win.isMinimized())win.restore();win.focus();});
  const send=m=>{if(!win.isDestroyed())win.webContents.send('fm',m);};
+ const pasek=Pasek.start(path.join(app.getPath('appData'),'Paker','Taskbar'),r=>send({type:'pasek',pasek:r}));win.on('focus',()=>pasek.look()); // wygląd wspólny z Paskiem Zadań by Paker
  let job=null,last=[];const watch=[null,null];
  /* jedna długa operacja naraz; postęp co 100 ms */
  async function run(kind,fn){
@@ -38,6 +39,7 @@ else app.whenReady().then(()=>{
  }
  const texts=a=>{if(!Array.isArray(a)||!a.length||a.some(x=>typeof x!=='string'))throw Error('args');return a;};
  const actions={
+  pasek:()=>pasek.read(),
   places,home:()=>({desktop:app.getPath('desktop'),documents:app.getPath('documents'),sep:path.sep,windows:process.platform==='win32'}),
   list:p=>O.list(p),free:p=>O.free(p),exists:p=>fs.existsSync(O.full(p)),
   icons:(list,big)=>Promise.all(texts(list).slice(0,200).map(p=>icon(O.full(p),big===true))),thumbs:list=>Promise.all(texts(list).slice(0,12).map(p=>thumb(O.full(p)))),
