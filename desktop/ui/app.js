@@ -146,7 +146,7 @@ const KIND={copy:'Kopiowanie',move:'Przenoszenie',pack:'Pakowanie',extract:'Rozp
 async function long(kind,...a){
  if(working)return null;working=true;
  work.replaceChildren(el('h2',null,T(KIND[kind])));const n=el('p'),b=el('progress'),s=el('p'),st=Object.assign(el('button',null,T('Zatrzymaj')),{onclick:()=>{st.disabled=true;call('stop');}}),bt=el('div','btns');bt.append(st);work.append(n,b,s,bt);wk={n,b,s,t:Date.now()};work.oncancel=e=>{e.preventDefault();st.click();};
- const show=setTimeout(()=>{if(!work.open)work.showModal();},350);let r;
+ const show=setTimeout(()=>{if(!work.open&&!dlg.open)work.showModal();},350);let r;
  try{r=await call(...a);}finally{clearTimeout(show);if(work.open)work.close();working=false;wk=null;cur().list.focus();}
  if(r.fail&&r.fail!=='stopped')toast(errText(r.fail)+(r.file?' '+r.file:''));
  if(r.count){const d=el('div','scroll');for(const e of r.errors)d.append(el('div',null,e.file+' – '+errText(e.code)));await ask({title:T('Niektórych plików nie udało się przetworzyć ({0})',r.count),body:[d],cancel:false});}
@@ -160,7 +160,7 @@ window.fm.on(async m=>{
  else if(m.type==='changed'){const q=P[m.pane];if(q&&!working&&!dlg.open)reload(q);}
  else if(m.type==='ask'){if(work.open)work.close();const all=el('label','chk'),c=el('input');c.type='checkbox';all.append(c,T('Zrób tak ze wszystkimi'));
   const r=await ask({title:T('Plik już istnieje'),body:[el('p',null,m.to),el('p',null,T('W folderze docelowym')+': '+short(m.toSize)+' · '+date(m.toTime)),el('p',null,T('Kopiowany')+': '+short(m.fromSize)+' · '+date(m.fromTime)),all],ok:T('Zastąp'),extra:[['skip',T('Pomiń')],['both',T('Zachowaj oba')]]});
-  await call('answer',r===true?'over':r||'stop',c.checked);if(working)work.showModal();}
+  await call('answer',r===true?'over':r||'stop',c.checked);if(working&&!work.open)work.showModal();}
 });
 
 /* ───── czynności ───── */
