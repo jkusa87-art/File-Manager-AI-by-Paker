@@ -1,8 +1,8 @@
 'use strict';
 (async()=>{
 const {T,lang,NAMES}=window.FM_I18N,$=s=>document.querySelector(s),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
-document.documentElement.lang=lang;document.title=$('#title').textContent=NAMES[lang];$('#ver').textContent='0.16.0';
-const ERR={access:'Brak dostępu. Plik jest w użyciu albo folder wymaga uprawnień administratora.',read:'Brak dostępu. Plik jest w użyciu albo folder wymaga uprawnień administratora.',space:'Za mało miejsca na dysku.',exists:'Taka nazwa już istnieje.',EEXIST:'Taka nazwa już istnieje.',name:'Ta nazwa ma niedozwolone znaki.',into:'Nie można włożyć folderu do niego samego.',archive:'Nie udało się otworzyć archiwum.',password:'Archiwum ma hasło. Otwórz je programem Paker.'};
+document.documentElement.lang=lang;document.title=$('#title').textContent=NAMES[lang];$('#ver').textContent='0.17.0';
+const ERR={ENOENT:'Nie ma takiego folderu ani pliku.',access:'Brak dostępu. Plik jest w użyciu albo folder wymaga uprawnień administratora.',read:'Brak dostępu. Plik jest w użyciu albo folder wymaga uprawnień administratora.',space:'Za mało miejsca na dysku.',exists:'Taka nazwa już istnieje.',EEXIST:'Taka nazwa już istnieje.',name:'Ta nazwa ma niedozwolone znaki.',into:'Nie można włożyć folderu do niego samego.',archive:'Nie udało się otworzyć archiwum.',password:'Archiwum ma hasło. Otwórz je programem Paker.'};
 const errText=c=>T(ERR[c]||'Nie udało się wykonać tej operacji.');
 const call=async(m,...a)=>{const r=await window.fm.call(m,...a);if('err' in r)throw Object.assign(Error(r.err),{code:r.err});return r.ok;};
 let toastT;function toast(s){const t=$('#toast');t.textContent=s;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3500);}
@@ -51,7 +51,7 @@ const cur=()=>P[act],other=()=>P[1-act],item=(q=cur())=>q.view[q.cur],chosen=(q=
 for(const q of P){
  q.tabbar=el('div','tabs');q.drives=el('div','drives');q.crumbs=el('div','path');q.cols=el('div','cols');q.list=el('div','list');q.list.tabIndex=0;q.space=el('div','space');q.list.append(q.space);q.foot=el('div','foot');q.box.append(q.tabbar,q.drives,q.crumbs,q.cols,q.list,q.foot);
  for(const [k,t] of [['name','Nazwa'],['ext','Typ'],['size','Rozmiar'],['time','Data']]){const b=el('button');b.dataset.k=k;b.dataset.t=T(t);b.onclick=()=>{if(q.sort===k)q.desc=!q.desc;else{q.sort=k;q.desc=k==='size'||k==='time';}store('sort'+q.i,q.sort);store('desc'+q.i,q.desc);build(q);};q.cols.append(b);}
- q.list.onscroll=()=>draw(q);new ResizeObserver(()=>{if(drag?.from!==q)draw(q);}).observe(q.list); // nowe wiersze przerwałyby przeciąganie
+ q.crumbs.onclick=e=>{if(e.target===q.crumbs)typePath(q);};q.list.onscroll=()=>draw(q);new ResizeObserver(()=>{if(drag?.from!==q)draw(q);}).observe(q.list); // nowe wiersze przerwałyby przeciąganie
  for(const ev of ['pointerdown','focusin'])q.box.addEventListener(ev,()=>activate(q.i),true);
 }
 function activate(i){if(act===i&&P[i].box.classList.contains('act'))return;act=i;for(const q of P)q.box.classList.toggle('act',q.i===i);buttons();}
@@ -90,11 +90,18 @@ function bars(q){
  /* ścieżka jako kafelki; po cofnięciu dalsze foldery zostają, żeby wrócić jednym kliknięciem */
  const chain=x=>{const l=[];for(let y=x;y;y=parent(y))l.unshift(y);return l;};
  if(!q.trail||!norm(q.trail+sep).startsWith(norm(q.path)+(q.path.endsWith(sep)?'':sep).toLowerCase())&&norm(q.trail)!==norm(q.path))q.trail=q.path;
- q.crumbs.replaceChildren();for(const x of chain(q.trail)){const b=el('button',norm(x)===norm(q.path)?'on':'',baseOf(x)||x);b.title=x;b.onclick=()=>go(q,x);q.crumbs.append(b);if(norm(x)===norm(q.path))setTimeout(()=>b.scrollIntoView({block:'nearest',inline:'nearest'}));}
+ q.crumbs.replaceChildren();for(const x of chain(q.trail)){const b=el('button',norm(x)===norm(q.path)?'on':'',baseOf(x)||x);const here=norm(x)===norm(q.path);b.title=here?x+'\n'+T('Wpisz ścieżkę')+'  (Alt+D)':x;b.onclick=()=>here?typePath(q):go(q,x);q.crumbs.append(b);if(norm(x)===norm(q.path))setTimeout(()=>b.scrollIntoView({block:'nearest',inline:'nearest'}));}
+}
+/* wpisywanie ścieżki: klik w bieżący folder albo w puste miejsce obok, Alt+D */
+function typePath(q){
+ if(q.crumbs.querySelector('input'))return;activate(q.i);const i=el('input');i.type='text';i.value=q.path;i.spellcheck=false;i.setAttribute('aria-label',T('Wpisz ścieżkę'));let off=false;
+ const close=()=>{if(off)return;off=true;bars(q);};
+ i.onkeydown=async e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close();q.list.focus();}else if(e.key==='Enter'){e.preventDefault();try{const r=await call('resolve',i.value,q.path);if(off)return;if(await go(q,r.path,{focus:r.focus})){close();q.list.focus();}}catch(x){toast(errText(x.code));i.select();}}};
+ i.onblur=()=>{if(document.hasFocus())close();};q.crumbs.replaceChildren(i);i.focus();i.select();
 }
 async function go(q,path,{hist=true,focus}={}){
  const tab=q.tabs[q.tab];
- let l;try{l=await call('list',path);}catch(e){toast(errText(e.code==='ENOENT'?'error':'access'));return false;}
+ let l;try{l=await call('list',path);}catch(e){toast(errText(e.code==='ENOENT'?'ENOENT':'access'));return false;}
  const from=q.path;q.path=path;q.items=l;q.sel.clear();q.sizes.clear();q.cur=0;q.list.scrollTop=0;
  if(hist){q.hist=q.hist.slice(0,q.at+1);q.hist.push(path);if(q.hist.length>60)q.hist.shift();q.at=q.hist.length-1;}
  if(q.tabs[q.tab]===tab)q.tabs[q.tab]={path,hist:q.hist,at:q.at};tabs(q);store('path'+q.i,path);bars(q);build(q,focus??(norm(parent(from)||'')===norm(path)?baseOf(from):undefined));q.anchor=q.cur;call('watch',q.i,path).catch(()=>{});return true;
@@ -153,9 +160,12 @@ async function long(kind,...a){
  return r;
 }
 let onFound=null;
+/* folder podany przy uruchomieniu programu: otwarta karta z tym folderem albo nowa */
+const show2=safe(async m=>{const q=cur(),i=q.tabs.findIndex(t=>norm(t.path)===norm(m.path));if(i>=0)await openTab(q,i);else await newTab(q,m.path);if(m.focus&&norm(q.path)===norm(m.path))build(q,m.focus);q.list.focus();});
 window.fm.on(async m=>{
  if(m.type==='progress'&&wk){wk.n.textContent=m.name;if(m.total){wk.b.max=m.total;wk.b.value=Math.min(m.done,m.total);const sec=(Date.now()-wk.t)/1000;wk.s.textContent=short(m.done)+' / '+short(m.total)+(sec>1?' · '+short(m.done/sec)+'/s':'')+(m.files?' · '+m.ready+' / '+m.files:'');}else{wk.b.removeAttribute('value');wk.s.textContent='';}}
  else if(m.type==='pasek'){pasek=m.pasek;look();}
+ else if(m.type==='goto')show2(m);
  else if(m.type==='found')onFound?.(m);
  else if(m.type==='changed'){const q=P[m.pane];if(q&&!working&&!dlg.open)reload(q);}
  else if(m.type==='ask'){if(work.open)work.close();const all=el('label','chk'),c=el('input');c.type='checkbox';all.append(c,T('Zrób tak ze wszystkimi'));
@@ -164,6 +174,7 @@ window.fm.on(async m=>{
 });
 
 /* ───── czynności ───── */
+function toClip(move){const l=paths();if(!l.length)return;clip={paths:l,move,sys:env.windows?call('clipWrite',l,move).catch(()=>false):Promise.resolve(false)};P.forEach(draw);}
 const doTransfer=safe(async(src,dst,move)=>{const r=await long(move?'move':'copy','transfer',src,dst,move);if(!r)return;for(const q of P)q.sel.clear();await both();if(!r.fail&&!r.count)toast(T('Gotowe'));});
 const copyMove=safe(async(move,to=other().path)=>{const q=cur(),l=chosen(q);if(!l.length)return;const f=field(T('Do folderu:'),to);if(!await ask({title:T(move?'Przenieś':'Kopiuj')+': '+(l.length===1?l[0].name:T('Elementy: {0}',l.length)),body:[f],ok:T(move?'Przenieś':'Kopiuj')}))return;await doTransfer(paths(q,l),f.input.value.trim(),move);});
 const X={
@@ -197,8 +208,14 @@ const X={
  hidden:()=>{hidden=!hidden;store('hidden',hidden);P.forEach(q=>build(q));},
  undo:safe(async()=>{if(await call('canUndo')){await call('undo');await both();toast(T('Gotowe'));}}),bin:()=>call('bin'),
  open:()=>enter(cur()),openOther:safe(async()=>{const e=item();if(e)await go(other(),e.up?parent(cur().path):e.dir?join(cur().path,e.name):cur().path,e.dir?{}:{focus:e.name});}),
- clipCopy:()=>{const l=paths();if(l.length){clip={paths:l,move:false};P.forEach(draw);}},clipCut:()=>{const l=paths();if(l.length){clip={paths:l,move:true};P.forEach(draw);}},
- paste:safe(async()=>{if(!clip)return;const c=clip;if(c.move)clip=null;await doTransfer(c.paths,cur().path,c.move);}),
+ clipCopy:()=>toClip(false),clipCut:()=>toClip(true),
+ paste:safe(async()=>{
+  /* na Windows liczy się schowek systemu, bo pliki mogły zostać skopiowane w Eksploratorze; własny tylko wtedy, gdy systemowy zawiódł */
+  const dst=cur().path;let c=clip;if(env.windows&&(!c||await c.sys)){const r=await call('clipRead');if(r)c=r.files.length?{paths:r.files,move:r.move,sys:Promise.resolve(true)}:null;}
+  if(!c){if(env.windows)toast(T('W schowku nie ma plików.'));return;}
+  if(clip&&(c.move||clip.move)){clip=null;P.forEach(draw);}
+  await doTransfer(c.paths,dst,c.move);if(c.move&&await c.sys)await call('clipRelease',c.paths);
+ }),typePath:()=>typePath(cur()),
  path:safe(async()=>{const l=paths();await navigator.clipboard.writeText((l.length?l:[cur().path]).join('\n'));toast(T('Gotowe'));}),
  reveal:safe(async()=>{const l=paths();await call('reveal',l[0]||cur().path);}),term:()=>call('terminal',cur().path),
  all:()=>{const q=cur();q.sel=new Set(q.view.filter(e=>!e.up).map(e=>e.name));draw(q);foot(q);buttons();}
@@ -223,11 +240,11 @@ function openMenu(x,y,empty){
  if(!empty&&e&&!e.up){const n=chosen().length;
   if(n===1){add('open','Otwórz','open','Enter');if(e.dir){add('openTab','Otwórz w nowej karcie','tab');add('openOther','Otwórz w drugim panelu','folder');}else{add('view','Podgląd','view','F3');add('edit','Edycja','edit','F4');}line();}
   add('copy','Kopiuj do drugiego panelu','copy','F5');add('move','Przenieś do drugiego panelu','move','F6');add('drawer','Dodaj do szuflady','drawer','Ctrl+B');line();
-  add('clipCut','Wytnij','cut','Ctrl+X');add('clipCopy','Kopiuj','copy','Ctrl+C');add('paste','Wklej','paste','Ctrl+V',!!clip);line();
+  add('clipCut','Wytnij','cut','Ctrl+X');add('clipCopy','Kopiuj','copy','Ctrl+C');add('paste','Wklej','paste','Ctrl+V',env.windows||!!clip);line();
   add(n>1?'many':'rename',n>1?'Zmień wiele nazw':'Zmień nazwę','rename','F2');add('del','Usuń','del','F8');line();
   add('zip','Spakuj do ZIP','zip','Alt+F5');if(isZip())add('unzip','Rozpakuj','unzip','Alt+F9');line();
   add('path','Kopiuj ścieżkę','link');if(env.windows)add('reveal','Pokaż w Eksploratorze','folder');add('props','Właściwości','info','Alt+Enter');
- }else{add('newdir','Nowy folder','newdir','F7');add('newfile','Nowy plik','newfile','Shift+F4');add('paste','Wklej','paste','Ctrl+V',!!clip);line();add('all','Zaznacz wszystko','all','Ctrl+A');add('refresh','Odśwież','refresh','Ctrl+R');add('search','Szukaj','search','Alt+F7');add('chart','Analiza folderu','chart');add('sizes','Policz rozmiary folderów','sizes','Ctrl+L');add('newtab','Nowa karta','tab','Ctrl+T');line();add('path','Kopiuj ścieżkę','link');if(env.windows){add('reveal','Pokaż w Eksploratorze','folder');add('term','Wiersz poleceń tutaj','term');}}
+ }else{add('newdir','Nowy folder','newdir','F7');add('newfile','Nowy plik','newfile','Shift+F4');add('paste','Wklej','paste','Ctrl+V',env.windows||!!clip);line();add('all','Zaznacz wszystko','all','Ctrl+A');add('refresh','Odśwież','refresh','Ctrl+R');add('search','Szukaj','search','Alt+F7');add('chart','Analiza folderu','chart');add('sizes','Policz rozmiary folderów','sizes','Ctrl+L');add('newtab','Nowa karta','tab','Ctrl+T');line();add('path','Kopiuj ścieżkę','link');if(env.windows){add('reveal','Pokaż w Eksploratorze','folder');add('term','Wiersz poleceń tutaj','term');}}
  menu.hidden=false;const w=menu.offsetWidth,h=menu.offsetHeight;menu.style.left=Math.max(4,Math.min(x,innerWidth-w-4))+'px';menu.style.top=Math.max(4,Math.min(y,innerHeight-h-4))+'px';menu.querySelector('button:enabled')?.focus({preventScroll:true});
 }
 addEventListener('pointerdown',e=>{if(!menu.hidden&&!menu.contains(e.target))closeMenu();},true);addEventListener('blur',closeMenu);
@@ -269,11 +286,11 @@ addEventListener('keydown',e=>{
  if(dlg.open||work.open||!menu.hidden||document.getElementById('paker-set')||e.target.tagName==='INPUT')return;
  const q=cur(),k=e.key,ctrl=e.ctrlKey||e.metaKey,g=geo(q),page=Math.max(1,Math.floor(q.list.clientHeight/g.h)-1)*g.n;
  const step=n=>{const old=q.cur;q.cur=Math.max(0,Math.min(q.view.length-1,n));if(e.shiftKey)range(q,q.anchor,q.cur);else{q.sel.clear();q.anchor=q.cur;}if(old!==q.cur||e.shiftKey){show(q);draw(q);foot(q);buttons();}};
- const map={ArrowDown:()=>step(q.cur+g.n),ArrowUp:()=>step(q.cur-g.n),...(q.grid?{ArrowRight:()=>step(q.cur+1),ArrowLeft:()=>step(q.cur-1)}:{}),PageDown:()=>step(q.cur+page),PageUp:()=>step(q.cur-page),Home:()=>step(0),End:()=>step(q.view.length-1),Tab:()=>{activate(1-act);cur().list.focus();},Backspace:X.up,F2:X.rename,F3:X.view,F4:X.edit,F5:X.copy,F6:X.move,F7:X.newdir,F8:X.del,Delete:X.del,Insert:mark,' ':()=>{const x=item(q);if(x?.dir&&!x.up&&!q.sel.has(x.name)){q.sel.add(x.name);const s=q.sel;q.sel=new Set([x.name]);X.size().finally(()=>{q.sel=s;draw(q);foot(q);});}else mark(true);},Escape:()=>{q.sel.clear();if(clip){clip=null;P.forEach(draw);}draw(q);foot(q);}};
+ const map={ArrowDown:()=>step(q.cur+g.n),ArrowUp:()=>step(q.cur-g.n),...(q.grid?{ArrowRight:()=>step(q.cur+1),ArrowLeft:()=>step(q.cur-1)}:{}),PageDown:()=>step(q.cur+page),PageUp:()=>step(q.cur-page),Home:()=>step(0),End:()=>step(q.view.length-1),Tab:()=>{activate(1-act);cur().list.focus();},Backspace:X.up,F2:X.rename,F3:X.view,F4:X.edit,F5:X.copy,F6:X.move,F7:X.newdir,F8:X.del,Delete:X.del,Insert:mark,' ':()=>{const x=item(q);if(x?.dir&&!x.up&&!q.sel.has(x.name)){q.sel.add(x.name);const s=q.sel;q.sel=new Set([x.name]);X.size().finally(()=>{q.sel=s;draw(q);foot(q);});}else mark(true);},Escape:()=>{q.sel.clear();if(clip){const c=clip;if(c.move)c.sys.then(ok=>ok&&call('clipRelease',c.paths)).catch(()=>{});clip=null;P.forEach(draw);}draw(q);foot(q);}};
  function mark(stay){const x=item(q);if(x&&!x.up)q.sel.has(x.name)?q.sel.delete(x.name):q.sel.add(x.name);if(stay!==true)q.cur=Math.min(q.view.length-1,q.cur+1);show(q);draw(q);foot(q);buttons();}
  let f;
  if(k==='Enter')f=e.altKey?X.props:()=>enter(q);
- else if(e.altKey)f={F5:X.zip,F9:X.unzip,F7:X.search,ArrowLeft:X.back,ArrowRight:X.fwd,ArrowUp:X.up}[k];
+ else if(e.altKey)f={F5:X.zip,F9:X.unzip,F7:X.search,ArrowLeft:X.back,ArrowRight:X.fwd,ArrowUp:X.up,d:X.typePath,D:X.typePath}[k];
  else if(ctrl)f={a:X.all,c:X.clipCopy,x:X.clipCut,v:X.paste,r:X.refresh,u:X.swap,h:X.hidden,z:X.undo,m:X.many,f:X.search,t:X.newtab,w:X.closetab,b:X.drawer,i:X.grid,l:X.sizes,tab:e.shiftKey?X.prevtab:X.nexttab}[k.toLowerCase()];
  else if(e.shiftKey&&k==='F4')f=X.newfile;else if(e.shiftKey&&k==='F6')f=X.rename;
  else f=map[k];
@@ -287,6 +304,6 @@ for(const q of P){ // karty z poprzedniego razu
  const first=l[q.tab]||old||(q.i?env.desktop:env.documents);if(!q.tabs.length)q.tabs=[{path:first}];await go(q,first)||await go(q,env.desktop)||await go(q,places.at(-1).path);
 }
 drawBox();alive(box).then(l=>{if(l.length!==box.length){box=l;drawBox();}});
-activate(0);P[0].list.focus();setInterval(async()=>{const l=await call('places').catch(()=>places);if(JSON.stringify(l)!==JSON.stringify(places)){places=l;P.forEach(bars);}},5000);
+activate(0);P[0].list.focus();{const s=await call('start').catch(()=>null);if(s)await show2(s);}setInterval(async()=>{const l=await call('places').catch(()=>places);if(JSON.stringify(l)!==JSON.stringify(places)){places=l;P.forEach(bars);}},5000);
 window.fmTest={P,X,go,call,box:()=>box,collect,empty,openTab};
 })();

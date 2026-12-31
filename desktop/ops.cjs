@@ -11,6 +11,17 @@ const same=(a,b)=>key(a)===key(b);
 const inside=(child,parent)=>{const r=path.relative(key(parent),key(child));return r===''||!r.startsWith('..')&&!path.isAbsolute(r);};
 const lstat=p=>fsp.lstat(p).catch(()=>null);
 
+/** To, co wpisano w pasku ścieżki: cudzysłowy, %APPDATA%, ~, „C:”, ścieżka względna, plik (otwiera się jego folder). */
+async function resolve(text,base=''){
+ let t=String(text).trim().replace(/"/g,'').trim();if(!t||t.length>4000||t.includes('\0'))throw fail('ENOENT');
+ if(win)t=t.replace(/%([^%]+)%/g,(m,n)=>process.env[n]??m);
+ if(/^~(?=$|[\\/])/.test(t))t=require('node:os').homedir()+t.slice(1);
+ if(win&&/^[a-z]:$/i.test(t))t=t.toUpperCase()+'\\';
+ if(!path.isAbsolute(t)){if(!base)throw fail('ENOENT');t=path.join(full(base),t);}
+ t=full(t);const s=await fsp.stat(t).catch(e=>{throw fail(['EACCES','EPERM'].includes(e.code)?'access':'ENOENT');});
+ if(!s.isDirectory())return {path:path.dirname(t),focus:path.basename(t)};
+ const cut=t.replace(/[\\/]+$/,'');return {path:t===path.parse(t).root?t:cut};
+}
 async function list(dir){
  dir=full(dir);const names=await fsp.readdir(dir,{withFileTypes:true}),out=[];
  for(let i=0;i<names.length;i+=64)await Promise.all(names.slice(i,i+64).map(async e=>{
@@ -202,4 +213,4 @@ async function view(p){
   return {kind:'text',text:t,cut:s.size>b.length};
  }finally{await h.close();}
 }
-module.exports={list,free,transfer,rename,renameMany,undo,mkdir,mkfile,search,analyze,sizeOf,pack,extract,view,validName,full,same,inside,codeOf};
+module.exports={list,resolve,free,transfer,rename,renameMany,undo,mkdir,mkfile,search,analyze,sizeOf,pack,extract,view,validName,full,same,inside,codeOf};

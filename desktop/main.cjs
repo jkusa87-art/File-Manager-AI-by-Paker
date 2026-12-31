@@ -1,9 +1,9 @@
 'use strict';
-const {app,BrowserWindow,ipcMain,Menu,shell,nativeImage}=require('electron');
+const {app,BrowserWindow,ipcMain,Menu,shell,nativeImage,screen}=require('electron');
 require('./starsze.cjs'); // Electron 22 w wydaniu dla starszych Windows
 require('./menu-pol.js'); // Wklej pod prawym przyciskiem
 const fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:child_process');
-const O=require('./ops.cjs'),Pasek=require('./pasek.cjs');
+const O=require('./ops.cjs'),Pasek=require('./pasek.cjs'),Schowek=require('./schowek.cjs'),Okno=require('./okno.cjs');
 const web=url=>{try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}};
 /** Pulpit, Dokumenty, Pobrane, Obrazy, folder domowy i dyski. */
 function places(){
@@ -18,12 +18,17 @@ async function icon(p,big){const k=(big?'L:':'')+(OWN.test(p)?p:path.extname(p).
 /** Miniatura z systemu Windows (zdjęcie, klatka filmu, strona PDF, okładka); na Linuksie tylko obrazy. */
 async function thumb(p){try{let i;if(process.platform==='linux'){if(!/\.(png|jpe?g|gif|webp|bmp)$/i.test(p)||(await fs.promises.stat(p)).size>4e7)return '';i=nativeImage.createFromPath(p);if(i.isEmpty())return '';const z=i.getSize();i=i.resize(z.width>z.height?{width:Math.min(192,z.width)}:{height:Math.min(192,z.height)});}else i=await nativeImage.createThumbnailFromPath(p,{width:192,height:192});return i.isEmpty()?'':i.toDataURL();}catch{return '';}}
 Menu.setApplicationMenu(null);
-if(!app.requestSingleInstanceLock())app.quit();
+/** Folder albo plik podany przy uruchomieniu, np. FileManager.exe "D:\\Zdjęcia". */
+const wanted=()=>({args:process.argv.slice(1).filter(a=>a&&!a.startsWith('-')&&(app.isPackaged||path.resolve(a)!==app.getAppPath())).slice(0,20),cwd:process.cwd()});
+const target=async w=>{if(Array.isArray(w?.args))for(const a of w.args)try{return await O.resolve(String(a),String(w.cwd||''));}catch{/* to nie jest ścieżka */}return null;};
+if(!app.requestSingleInstanceLock(wanted()))app.quit();
 else app.whenReady().then(()=>{
- const win=new BrowserWindow({width:1240,height:800,icon:path.join(__dirname,'../shared/paker.png'),minWidth:760,minHeight:480,backgroundColor:'#f4f6fa',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
+ const seat=path.join(app.getPath('userData'),'okno.json'),was=Okno.load(seat);
+ const win=new BrowserWindow({...Okno.fit(was,screen.getAllDisplays().map(d=>d.workArea)),icon:path.join(__dirname,'../shared/paker.png'),minWidth:760,minHeight:480,backgroundColor:'#f4f6fa',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
+ if(was?.max===true)win.maximize();win.on('close',()=>Okno.save(seat,win));
  win.webContents.setWindowOpenHandler(({url})=>{const u=web(url);if(u)shell.openExternal(u).catch(()=>{});return {action:'deny'};});
  win.webContents.on('will-navigate',e=>e.preventDefault());
- app.on('second-instance',()=>{if(win.isDestroyed())return;if(win.isMinimized())win.restore();win.focus();});
+ app.on('second-instance',async(_e,_argv,_cwd,w)=>{if(win.isDestroyed())return;if(win.isMinimized())win.restore();win.focus();const t=await target(w);if(t)send({type:'goto',...t});});
  const send=m=>{if(!win.isDestroyed())win.webContents.send('fm',m);};
  const pasek=Pasek.start(path.join(app.getPath('appData'),'Paker','Taskbar'),r=>send({type:'pasek',pasek:r}));win.on('focus',()=>pasek.look()); // wygląd wspólny z Paskiem Zadań by Paker
  let job=null,last=[];const watch=[null,null];
@@ -39,7 +44,8 @@ else app.whenReady().then(()=>{
  }
  const texts=a=>{if(!Array.isArray(a)||!a.length||a.some(x=>typeof x!=='string'))throw Error('args');return a;};
  const actions={
-  pasek:()=>pasek.read(),
+  pasek:()=>pasek.read(),start:()=>target(wanted()),resolve:(t,base)=>O.resolve(t,base),
+  clipWrite:(l,move)=>Schowek.write(texts(l).map(O.full),move===true),clipRead:()=>Schowek.read(),clipRelease:l=>Schowek.release(texts(l).map(O.full)),
   places,home:()=>({desktop:app.getPath('desktop'),documents:app.getPath('documents'),sep:path.sep,windows:process.platform==='win32'}),
   list:p=>O.list(p),free:p=>O.free(p),exists:p=>fs.existsSync(O.full(p)),
   icons:(list,big)=>Promise.all(texts(list).slice(0,200).map(p=>icon(O.full(p),big===true))),thumbs:list=>Promise.all(texts(list).slice(0,12).map(p=>thumb(O.full(p)))),

@@ -1,13 +1,19 @@
-## Menedżer plików by Paker 0.16.0
+## Menedżer plików by Paker 0.17.0
 
-- Wspólny wygląd z Paskiem Zadań by Paker: okno samo bierze z paska motyw, kolor i tryb jasny albo ciemny. Zmiana w pasku działa od razu. Wyłączysz to w ustawieniach programu.
-- W Pasku Zadań by Paker 0.13.0 możesz ustawić, żeby ikona folderu i Win+E otwierały Menedżera plików. Zwykły Eksplorator zostaje.
-- Okno postępu nie zasłania już pytania o istniejący plik.
+Bliżej Eksploratora (Windows):
 
-Na Androidzie nic się w tym wydaniu nie zmienia.
+- **Wspólny schowek:** pliki skopiowane albo wycięte tutaj wkleisz w Eksploratorze i na pulpicie, i odwrotnie. Działają Ctrl+C, Ctrl+X i Ctrl+V oraz prawy przycisk myszy.
+- **Wpisywanie ścieżki:** kliknij bieżący folder w pasku ścieżki albo naciśnij Alt+D. Możesz wkleić ścieżkę folderu, pliku albo udziału sieciowego, także z `%APPDATA%`.
+- **Okno pamięta** rozmiar i miejsce na ekranie.
+- **Folder przy uruchomieniu:** program uruchomiony ze ścieżką folderu otwiera go w nowej karcie.
 
-- Shared look with Taskbar by Paker: the window takes its theme, color and light or dark mode from the bar. Changes in the bar apply at once. You can turn this off in the program settings.
-- In Taskbar by Paker 0.13.0 you can make the folder icon and Win+E open File Manager. Regular File Explorer stays available.
-- The progress window no longer covers the question about an existing file.
+Na Linuksie działa to samo oprócz wspólnego schowka. Na Androidzie nic się w tym wydaniu nie zmienia.
 
-Nothing changes on Android in this release.
+Closer to File Explorer (Windows):
+
+- **Shared clipboard:** files copied or cut here can be pasted in File Explorer and on the desktop, and the other way round. Ctrl+C, Ctrl+X, Ctrl+V and the right-click menu all work.
+- **Type a path:** click the current folder in the path bar or press Alt+D. You can paste the path of a folder, a file or a network share, also with `%APPDATA%`.
+- **The window remembers** its size and position.
+- **Start with a folder:** when the program is started with a folder path, it opens that folder in a new tab.
+
+On Linux everything except the shared clipboard works the same. Nothing changes on Android in this release.
