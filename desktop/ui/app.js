@@ -97,7 +97,7 @@ function typePath(q){
  if(q.crumbs.querySelector('input'))return;activate(q.i);const i=el('input');i.type='text';i.value=q.path;i.spellcheck=false;i.setAttribute('aria-label',T('Wpisz ścieżkę'));let off=false;
  const close=()=>{if(off)return;off=true;bars(q);};
  i.onkeydown=async e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close();q.list.focus();}else if(e.key==='Enter'){e.preventDefault();try{const r=await call('resolve',i.value,q.path);if(off)return;if(await go(q,r.path,{focus:r.focus})){close();q.list.focus();}}catch(x){toast(errText(x.code));i.select();}}};
- i.onblur=()=>{if(document.hasFocus())close();};q.crumbs.replaceChildren(i);i.focus();i.select();
+ i.onblur=()=>setTimeout(()=>{if(i.isConnected&&document.hasFocus()&&document.activeElement!==i)close();});/* z opóźnieniem: starszy Chromium zgłasza blur w trakcie usuwania pola */q.crumbs.replaceChildren(i);i.focus();i.select();
 }
 async function go(q,path,{hist=true,focus}={}){
  const tab=q.tabs[q.tab];
