@@ -281,5 +281,8 @@ jobs:
           if [[ -z "$existing" ]]; then existing=$(git ls-remote origin "refs/tags/$tag" | cut -f1); fi
           [[ -z "$existing" || "$existing" == "$GITHUB_SHA" ]]
           (cd dist && files=(FileManager-Windows.exe FileManager-Windows7.exe FileManager-Setup-"$VERSION".exe FileManager-Linux.AppImage) && { [[ ! -f FileManager-Android.apk ]] || files+=(FileManager-Android.apk); } && sha256sum "${files[@]}" > SHA256SUMS.txt)
-          gh release create "$tag" --target "$GITHUB_SHA" --draft --title "File Manager by Paker $tag" --notes-file RELEASE.md dist/*
+          gh release create "$tag" --target "$GITHUB_SHA" --draft --title "File Manager by Paker $tag" --notes-file RELEASE.md
+          for f in dist/*; do # duzy plik potrafi utknac w drodze: ponawiamy sama wysylke
+            for n in 1 2 3 4; do if timeout 600 gh release upload "$tag" "$f" --clobber; then break; fi; [[ "$n" -lt 4 ]]; sleep $((n * 15)); done
+          done
           gh release edit "$tag" --draft=false --latest

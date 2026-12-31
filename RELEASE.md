@@ -1,4 +1,4 @@
-## Menedżer plików by Paker 0.17.0
+## Menedżer plików by Paker 0.17.1
 
 Bliżej Eksploratora (Windows):
 
