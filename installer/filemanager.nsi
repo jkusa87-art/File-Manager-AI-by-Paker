@@ -4,7 +4,7 @@ ManifestDPIAware true
 !define APPNAME "File Manager by Paker"
 !define EXE "File Manager by Paker.exe"
 !ifndef VERSION
-  !define VERSION "0.17.1"
+  !define VERSION "0.17.2"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "dist\win-unpacked"
@@ -39,6 +39,7 @@ VIAddVersionKey "CompanyName" "Paker"
 !endif
 !include "nsDialogs.nsh"
 !include "skroty.nsh"
+!include "wznowienie.nsh"
 
 !define MUI_ICON "icon.ico"
 !define MUI_UNICON "icon.ico"
@@ -276,6 +277,7 @@ Section "Program" SecMain
   SectionIn RO
   SetShellVarContext all
   ; zamknij działającą wersję (aktualizacja)
+  !insertmacro PakerZapiszPrace "File Manager by Paker"
   nsExec::Exec 'taskkill /im "${EXE}" /f'
   nsExec::Exec 'taskkill /im "File Manager AI by Paker.exe" /f'
   Sleep 400

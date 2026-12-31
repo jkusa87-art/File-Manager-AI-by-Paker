@@ -2,6 +2,7 @@
 const {app,BrowserWindow,ipcMain,Menu,shell,nativeImage,screen}=require('electron');
 require('./starsze.cjs'); // Electron 22 w wydaniu dla starszych Windows
 require('./menu-pol.js'); // Wklej pod prawym przyciskiem
+const idle = require('./zajete.js'); // przed pierwszym ipcMain.handle
 const fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:child_process');
 const O=require('./ops.cjs'),Pasek=require('./pasek.cjs'),Schowek=require('./schowek.cjs'),Okno=require('./okno.cjs');
 const web=url=>{try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}};
@@ -74,5 +75,7 @@ else app.whenReady().then(()=>{
   try{return {ok:await actions[method](...args)};}catch(e){return {err:O.codeOf(e)};}
  });
  win.loadFile(path.join(__dirname,'ui/index.html'));
+ const work=require('./praca.js')({app,window:()=>win,idle,may:()=>!job,end:()=>Okno.save(seat,win)});work.restore(); // aktualizacja otwartego programu
+ require('./wznowienie.js')(app,work.save);
 });
 app.on('window-all-closed',()=>app.quit());

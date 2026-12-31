@@ -1,7 +1,7 @@
 'use strict';
 (async()=>{
 const {T,lang,NAMES}=window.FM_I18N,$=s=>document.querySelector(s),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
-document.documentElement.lang=lang;document.title=$('#title').textContent=NAMES[lang];$('#ver').textContent='0.17.1';
+document.documentElement.lang=lang;document.title=$('#title').textContent=NAMES[lang];$('#ver').textContent='0.17.2';
 const ERR={ENOENT:'Nie ma takiego folderu ani pliku.',access:'Brak dostępu. Plik jest w użyciu albo folder wymaga uprawnień administratora.',read:'Brak dostępu. Plik jest w użyciu albo folder wymaga uprawnień administratora.',space:'Za mało miejsca na dysku.',exists:'Taka nazwa już istnieje.',EEXIST:'Taka nazwa już istnieje.',name:'Ta nazwa ma niedozwolone znaki.',into:'Nie można włożyć folderu do niego samego.',archive:'Nie udało się otworzyć archiwum.',password:'Archiwum ma hasło. Otwórz je programem Paker.'};
 const errText=c=>T(ERR[c]||'Nie udało się wykonać tej operacji.');
 const call=async(m,...a)=>{const r=await window.fm.call(m,...a);if('err' in r)throw Object.assign(Error(r.err),{code:r.err});return r.ok;};
@@ -305,5 +305,8 @@ for(const q of P){ // karty z poprzedniego razu
 }
 drawBox();alive(box).then(l=>{if(l.length!==box.length){box=l;drawBox();}});
 activate(0);P[0].list.focus();{const s=await call('start').catch(()=>null);if(s)await show2(s);}setInterval(async()=>{const l=await call('places').catch(()=>places);if(JSON.stringify(l)!==JSON.stringify(places)){places=l;P.forEach(bars);}},5000);
+/* aktualizacja otwartego programu (praca.js): karty, foldery i półka są już zapamiętane; false = trwa operacja albo jest otwarte okienko z polem do wypełnienia */
+window.pakerZapiszPrace=()=>working||dlg.open&&dlg.querySelector('input,textarea')?false:{act};
+window.pakerWroc=async k=>{for(let i=0;i<100&&!P[1].path;i++)await new Promise(r=>setTimeout(r,100));activate(k.act===1?1:0);P[act].list.focus();};
 window.fmTest={P,X,go,call,box:()=>box,collect,empty,openTab};
 })();
