@@ -1,1 +1,8 @@
-Dependencies proposed: Electron (MIT, includes Chromium and Node.js third-party components) and electron-builder (MIT). No dependency binaries distributed in this source archive. Before distribution include actual upstream notices, locked dependency versions and audit report.
+Menedżer plików by Paker – składniki obce / third-party components
+
+Electron – MIT License – Copyright (c) Electron contributors; Copyright (c) 2013-2020 GitHub Inc. – https://www.electronjs.org/
+  Zawiera Chromium (licencje w pliku LICENSES.chromium.html obok programu). / Includes Chromium (licences in LICENSES.chromium.html next to the program).
+OkHttp (Android) – Apache License 2.0 – Copyright Square, Inc. – https://square.github.io/okhttp/
+
+Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
+MIT: https://opensource.org/licenses/MIT

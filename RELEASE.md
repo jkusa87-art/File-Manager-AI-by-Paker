@@ -1,5 +1,5 @@
-## Menedżer plików by Paker 0.17.3
+## Menedżer plików by Paker 0.17.4
 
-Program ma teraz te same kolory co strona PakerSoft.com, Menedżer Paker i Launcher: wspólne tło, karty i pomarańczowe wyróżnienie, w jasnym i ciemnym wyglądzie. Napisy są czytelniejsze.
+Pakowanie i rozpakowywanie ZIP działa teraz na własnym kodzie programu. Robi to samo co dotąd, także przy plikach większych niż 4 GB.
 
-The program now uses the same colours as PakerSoft.com, Paker Manager and the Launcher: a shared background, cards and orange accent, in both the light and dark look. Text is easier to read.
+Packing and unpacking ZIP files now uses the program's own code. It does everything it did before, including files larger than 4 GB.

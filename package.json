@@ -1,6 +1,6 @@
 {
   "name": "file-manager-ai-by-paker",
-  "version": "0.17.3",
+  "version": "0.17.4",
   "private": true,
   "main": "desktop/main.cjs",
   "scripts": {
@@ -44,9 +44,5 @@
   },
   "description": "File Manager by Paker",
   "author": "PakerSoft (https://pakersoft.com)",
-  "license": "GPL-3.0",
-  "dependencies": {
-    "yauzl": "^3.4.0",
-    "yazl": "^3.3.1"
-  }
+  "license": "GPL-3.0"
 }

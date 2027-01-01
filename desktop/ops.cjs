@@ -1,6 +1,7 @@
 'use strict';
 /* Operacje na plikach menedżera: lista, kopiowanie, przenoszenie, pakowanie, szukanie, analiza. Bez Electrona, żeby dało się je sprawdzić w próbach. */
 const fs=require('node:fs'),fsp=fs.promises,path=require('node:path'),crypto=require('node:crypto');
+const ZIP=require('./zip.cjs');
 const win=process.platform==='win32';
 const BAD=/[\\/:*?"<>|\x00-\x1f]/,RESERVED=/^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\.|$)/i;
 const validName=n=>typeof n==='string'&&n.length>0&&n.length<=240&&n!=='.'&&n!=='..'&&!BAD.test(n)&&!/[. ]$/.test(n)&&!(win&&RESERVED.test(n));
@@ -160,37 +161,35 @@ function hash(p){return new Promise((ok,no)=>{const h=crypto.createHash('sha256'
 async function sizeOf(paths,job){let bytes=0,files=0,dirs=0;async function walk(p){if(job.stopped)return;const s=await lstat(p);if(!s||s.isSymbolicLink())return;if(s.isDirectory()){dirs++;let l=[];try{l=await fsp.readdir(p);}catch{/* brak dostępu */}for(const n of l)await walk(path.join(p,n));}else{files++;bytes+=s.size;}}for(const p of paths)await walk(full(p));return {bytes,files,dirs};}
 
 async function pack(sources,zip,job){
- const yazl=require('yazl');zip=full(zip);if(await lstat(zip))throw fail('exists');
+ zip=full(zip);if(await lstat(zip))throw fail('exists');
  const items=[];for(const s of sources.map(full))items.push(...await scan(s,job));
- const part=zip+'.paker-part',z=new yazl.ZipFile(),out=fs.createWriteStream(part,{flags:'wx'});
+ const part=zip+'.paker-part',out=await fsp.open(part,'wx');
  try{
-  await new Promise((ok,no)=>{
-   out.on('close',ok);out.on('error',no);z.on('error',no);z.outputStream.on('error',no);
-   for(const it of items){const n=it.rel.split(path.sep).join('/');if(it.dir)z.addEmptyDirectory(n,{mtime:new Date(it.time)});else z.addReadStreamLazy(n,{mtime:new Date(it.time),size:it.size},cb=>{if(job.stopped)return cb(fail('stopped'));job.name=it.p;const r=fs.createReadStream(it.p);r.on('data',d=>{job.done+=d.length;job.tell();if(job.stopped)r.destroy(fail('stopped'));});r.on('end',()=>job.ready++);cb(null,r);});}
-   z.end();z.outputStream.pipe(out);
-  });
-  await fsp.rename(part,zip);
- }catch(e){out.destroy();await new Promise(r=>setTimeout(r,50));await fsp.unlink(part).catch(()=>{});throw e.code?e:fail('error');}
+  await ZIP.zapisz(out,items.map(it=>({nazwa:it.rel.split(path.sep).join('/'),folder:it.dir,czas:it.time,rozmiar:it.size,otworz(){
+   if(job.stopped)throw fail('stopped');job.name=it.p;const r=fs.createReadStream(it.p);
+   r.on('data',d=>{job.done+=d.length;job.tell();if(job.stopped)r.destroy(fail('stopped'));});r.on('end',()=>job.ready++);return r;}})));
+  if(job.stopped)throw fail('stopped');
+  await out.close();await fsp.rename(part,zip);
+ }catch(e){await out.close().catch(()=>{});await fsp.unlink(part).catch(()=>{});throw e.code?e:fail('error');}
  return zip;
 }
 async function unzip(file,target,job){
- const yauzl=require('yauzl');file=full(file);target=full(target);await fsp.mkdir(target,{recursive:true});
- const z=await new Promise((ok,no)=>yauzl.open(file,{lazyEntries:true,autoClose:true},(e,r)=>e?no(fail('archive')):ok(r)));job.total=(await fsp.stat(file)).size;
- await new Promise((ok,no)=>{
-  z.on('error',()=>no(fail('archive')));z.on('end',ok);
-  z.on('entry',e=>{(async()=>{
-   if(job.stopped)throw fail('stopped');if(e.generalPurposeBitFlag&1)throw fail('password');
-   const parts=e.fileName.split(/[\\/]/).filter(Boolean).map(n=>n.replace(/[:*?"<>|\x00-\x1f]/g,'_').replace(/[. ]+$/,'_'));if(parts.some(p=>p==='..'||p==='_'&&/^\.\.$/.test(p)))throw fail('archive');
-   if(!parts.length){z.readEntry();return;}const to=path.join(target,...parts);if(!inside(to,target))throw fail('archive');
-   if(/[\\/]$/.test(e.fileName)){await fsp.mkdir(to,{recursive:true});z.readEntry();return;}
-   await fsp.mkdir(path.dirname(to),{recursive:true});job.name=e.fileName;job.done+=e.compressedSize;job.ready++;job.tell();
-   const dest=await lstat(to)?await unique(to):to;
-   const r=await new Promise((a,b)=>z.openReadStream(e,(x,s)=>x?b(fail('archive')):a(s)));
-   await new Promise((a,b)=>{const w=fs.createWriteStream(dest,{flags:'wx'});r.on('error',()=>{w.destroy();b(fail('archive'));});w.on('error',b);w.on('close',a);r.pipe(w);});
-   await fsp.utimes(dest,new Date(),e.getLastModDate()).catch(()=>{});z.readEntry();
-  })().catch(x=>{z.close();no(x);});});
-  z.readEntry();
- });
+ file=full(file);target=full(target);await fsp.mkdir(target,{recursive:true});
+ const arch=f=>f().catch(()=>{throw fail('archive');}),z=await arch(()=>ZIP.otworz(file));
+ try{
+  job.total=(await fsp.stat(file)).size;const l=z.pozycje();
+  for(;;){
+   const {value:e,done}=await arch(()=>l.next());if(done)break;
+   if(job.stopped)throw fail('stopped');if(e.flagi&1)throw fail('password');
+   const parts=e.nazwa.split('/').filter(Boolean).map(n=>n.replace(/[:*?"<>|\x00-\x1f]/g,'_').replace(/[. ]+$/,'_'));
+   if(!parts.length)continue;const to=path.join(target,...parts);if(!inside(to,target))throw fail('archive');
+   if(e.nazwa.endsWith('/')){await fsp.mkdir(to,{recursive:true});continue;}
+   await fsp.mkdir(path.dirname(to),{recursive:true});job.name=e.nazwa;job.done+=e.maly;job.ready++;job.tell();
+   const dest=await lstat(to)?await unique(to):to,r=await arch(()=>z.strumien(e));
+   await new Promise((a,b)=>{const w=fs.createWriteStream(dest,{flags:'wx'});r.on('error',()=>{w.destroy();b(fail('archive'));});w.on('error',x=>{r.destroy();b(x);});w.on('close',a);r.pipe(w);});
+   await fsp.utimes(dest,new Date(),e.czas).catch(()=>{});
+  }
+ }finally{await z.zamknij().catch(()=>{});}
  return target;
 }
 /* pozostałe archiwa rozpakowuje tar wbudowany w Windows 10/11 (libarchive) */
