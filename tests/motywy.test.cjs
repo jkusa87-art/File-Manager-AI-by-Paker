@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const M=require('../desktop/ui/motywy.js'),P=require('../desktop/pasek.cjs');
 test('Każdy motyw i kolor paska jest czytelny w jasnym i ciemnym trybie',()=>{
  for(let motyw=0;motyw<6;motyw++)for(let kolor=0;kolor<5;kolor++)for(const wlasny of [0,1])for(const dark of [false,true]){
-  const base=dark?{'--panel':'#171c23','--bg':'#0f1318','--head':'#202833','--ink':'#e8edf4'}:{'--panel':'#ffffff','--bg':'#eef1f6','--head':'#e4e9f1','--ink':'#16202e'};
+  const base=dark?{'--panel':'#141b2a','--bg':'#0b101b','--head':'#1f283a','--ink':'#f3f6fb'}:{'--panel':'#ffffff','--bg':'#f6f7fa','--head':'#eef1f7','--ink':'#101828'};
   const v=M.vars({motyw,kolor,wlasny},dark),x={...base,...v},id=JSON.stringify({motyw,kolor,wlasny,dark});for(const k of Object.keys(v)){assert.ok(M.NAMES.includes(k));assert.match(v[k],/^#[0-9a-f]{6}$/,id+k);}
   for(const b of ['--panel','--bg','--head','--sel','--hov','--tile'])if(x[b])assert.ok(M.ratio(x['--ink'],x[b])>=4.5,id+b);
   if(v['--acc'])for(const b of ['--panel','--bg','--head'])assert.ok(M.ratio(v['--acc'],x[b])>=4.5,id+' acc '+b);

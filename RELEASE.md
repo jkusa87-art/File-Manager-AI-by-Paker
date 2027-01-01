@@ -1,5 +1,5 @@
-## Menedżer plików by Paker 0.17.2
+## Menedżer plików by Paker 0.17.3
 
-Aktualizacja przy otwartym programie: program sam się zamyka, a po aktualizacji wraca z tymi samymi kartami i folderami. W czasie kopiowania, pakowania i wpisywania nazwy odmawia.
+Program ma teraz te same kolory co strona PakerSoft.com, Menedżer Paker i Launcher: wspólne tło, karty i pomarańczowe wyróżnienie, w jasnym i ciemnym wyglądzie. Napisy są czytelniejsze.
 
-Updating while the program is open: the program closes by itself and comes back with the same tabs and folders. While copying, packing or typing a name it refuses.
+The program now uses the same colours as PakerSoft.com, Paker Manager and the Launcher: a shared background, cards and orange accent, in both the light and dark look. Text is easier to read.
