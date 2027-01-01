@@ -19,6 +19,6 @@ jobs:
           for ($i = 0; $i -lt 14; $i++) {
             $o = node tests/ci-app.mjs $e . 2>&1 | Out-String -Width 9000
             if ($LASTEXITCODE -ne 0) { Write-Host "PROBA $i ZLE"; ($o -split "`n") | Select-Object -Last 45 | Write-Host } else { Write-Host "PROBA $i OK" }
-            Get-Process electron -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
+            Get-Process electron -ErrorAction SilentlyContinue | Stop-Process -Force; Remove-Item "$env:APPDATA\Paker\Taskbar", "$env:APPDATA\file-manager-ai-by-paker" -Recurse -Force -ErrorAction SilentlyContinue; Start-Sleep 2
           }
           exit 0
