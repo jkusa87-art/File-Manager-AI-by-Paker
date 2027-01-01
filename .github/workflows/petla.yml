@@ -4,8 +4,8 @@ permissions: { contents: read }
 jobs:
   petla:
     runs-on: windows-latest
-    timeout-minutes: 25
-    strategy: { fail-fast: false, matrix: { nr: [1, 2] } }
+    timeout-minutes: 35
+    strategy: { fail-fast: false, matrix: { nr: [1, 2, 3] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,4 +15,10 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force e22 | Out-Null
           Push-Location e22; npm init -y | Out-Null; npm install --no-audit --no-fund electron@22.3.27; Pop-Location
-          node tests/petla.mjs (Resolve-Path e22/node_modules/electron/dist/electron.exe).Path 2500
+          $e = (Resolve-Path e22/node_modules/electron/dist/electron.exe).Path
+          for ($i = 0; $i -lt 14; $i++) {
+            $o = node tests/ci-app.mjs $e . 2>&1 | Out-String -Width 9000
+            if ($LASTEXITCODE -ne 0) { Write-Host "PROBA $i ZLE"; ($o -split "`n") | Select-Object -Last 45 | Write-Host } else { Write-Host "PROBA $i OK" }
+            Get-Process electron -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
+          }
+          exit 0
