@@ -14,13 +14,13 @@ function shell(script,input=''){
  const go=()=>new Promise((ok,no)=>{
   const exe=path.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe');
   const c=spawn(exe,['-NoProfile','-NonInteractive','-STA','-Command',script],{windowsHide:true,stdio:['pipe','pipe','ignore']});let out='';
-  const t=setTimeout(()=>c.kill(),15000);c.stdout.on('data',d=>{out+=d;});c.stdin.on('error',()=>{});c.on('error',e=>{clearTimeout(t);no(e);});c.on('close',code=>{clearTimeout(t);code===0?ok(out):no(Error('clipboard'));});c.stdin.end(input);
+  const t=setTimeout(()=>c.kill(),60000);/* na starym komputerze pierwsze uruchomienie PowerShella trwa nawet kilkadziesiąt sekund */c.stdout.on('data',d=>{out+=d;});c.stdin.on('error',()=>{});c.on('error',e=>{clearTimeout(t);no(e);});c.on('close',code=>{clearTimeout(t);code===0?ok(out):no(Error('clipboard'));});c.stdin.end(input);
  });
  const r=queue.then(go);queue=r.catch(()=>{});return r;/* po kolei: Wklej czeka na wcześniejsze Kopiuj */
 }
 const on=process.platform==='win32';
 module.exports={pack,parse,
- write:async(files,move)=>{if(!on)return false;try{await shell(WRITE,pack([move?'2':'5',...files]));return true;}catch{return false;}},
+ write:async(files,move)=>{if(!on)return false;const we=pack([move?'2':'5',...files]);/* schowek bywa chwilę zajęty przez inny program, stąd druga próba */try{await shell(WRITE,we).catch(()=>shell(WRITE,we));return true;}catch{return false;}},
  /** null = nie dało się odczytać (albo to nie Windows) */
  read:async()=>{if(!on)return null;try{return parse(await shell(READ));}catch{return null;}},
  /** czyści schowek tylko wtedy, gdy nadal są w nim te same wycięte pliki */

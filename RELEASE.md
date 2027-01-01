@@ -1,5 +1,11 @@
-## Menedżer plików by Paker 0.17.4
+## Menedżer plików by Paker 0.17.5
 
-Pakowanie i rozpakowywanie ZIP działa teraz na własnym kodzie programu. Robi to samo co dotąd, także przy plikach większych niż 4 GB.
+- Podłączenie pendrive’a w trakcie wpisywania ścieżki nie zamyka już pola.
+- Kopiuj i Wytnij pewniej trafiają do schowka Windows na starszych, wolnych komputerach.
+- Lista plików nie pokazuje już przez chwilę zawartości poprzedniego folderu, gdy ten zmienił się w chwili przejścia do innego.
 
-Packing and unpacking ZIP files now uses the program's own code. It does everything it did before, including files larger than 4 GB.
+**English**
+
+- Plugging in a USB drive while you type a path no longer closes the path field.
+- Copy and Cut now reach the Windows clipboard more reliably on older, slow computers.
+- The file list no longer briefly shows the previous folder when it changed just as you moved to another one.

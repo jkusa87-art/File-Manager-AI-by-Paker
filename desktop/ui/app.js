@@ -90,21 +90,22 @@ function bars(q){
  /* ścieżka jako kafelki; po cofnięciu dalsze foldery zostają, żeby wrócić jednym kliknięciem */
  const chain=x=>{const l=[];for(let y=x;y;y=parent(y))l.unshift(y);return l;};
  if(!q.trail||!norm(q.trail+sep).startsWith(norm(q.path)+(q.path.endsWith(sep)?'':sep).toLowerCase())&&norm(q.trail)!==norm(q.path))q.trail=q.path;
+ if(q.typing)return;/* podłączony pendrive odświeża pasek dysków, ale nie może zabrać pola z wpisywaną ścieżką */
  q.crumbs.replaceChildren();for(const x of chain(q.trail)){const b=el('button',norm(x)===norm(q.path)?'on':'',baseOf(x)||x);const here=norm(x)===norm(q.path);b.title=here?x+'\n'+T('Wpisz ścieżkę')+'  (Alt+D)':x;b.onclick=()=>here?typePath(q):go(q,x);q.crumbs.append(b);if(norm(x)===norm(q.path))setTimeout(()=>b.scrollIntoView({block:'nearest',inline:'nearest'}));}
 }
 /* wpisywanie ścieżki: klik w bieżący folder albo w puste miejsce obok, Alt+D */
 function typePath(q){
  if(q.crumbs.querySelector('input'))return;activate(q.i);const i=el('input');i.type='text';i.value=q.path;i.spellcheck=false;i.setAttribute('aria-label',T('Wpisz ścieżkę'));let off=false;
- const close=()=>{if(off)return;off=true;bars(q);};
+ const close=()=>{if(off)return;off=true;q.typing=false;bars(q);};
  i.onkeydown=async e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close();q.list.focus();}else if(e.key==='Enter'){e.preventDefault();try{const r=await call('resolve',i.value,q.path);if(off)return;if(await go(q,r.path,{focus:r.focus})){close();q.list.focus();}}catch(x){toast(errText(x.code));i.select();}}};
- i.onblur=()=>setTimeout(()=>{if(i.isConnected&&document.hasFocus()&&document.activeElement!==i)close();});/* z opóźnieniem: starszy Chromium zgłasza blur w trakcie usuwania pola */q.crumbs.replaceChildren(i);i.focus();i.select();
+ i.onblur=()=>setTimeout(()=>{if(i.isConnected&&document.hasFocus()&&document.activeElement!==i)close();});/* z opóźnieniem: starszy Chromium zgłasza blur w trakcie usuwania pola */q.typing=true;q.crumbs.replaceChildren(i);i.focus();i.select();
 }
 async function go(q,path,{hist=true,focus}={}){
  const tab=q.tabs[q.tab];
  let l;try{l=await call('list',path);}catch(e){toast(errText(e.code==='ENOENT'?'ENOENT':'access'));return false;}
  const from=q.path;q.path=path;q.items=l;q.sel.clear();q.sizes.clear();q.cur=0;q.list.scrollTop=0;
  if(hist){q.hist=q.hist.slice(0,q.at+1);q.hist.push(path);if(q.hist.length>60)q.hist.shift();q.at=q.hist.length-1;}
- if(q.tabs[q.tab]===tab)q.tabs[q.tab]={path,hist:q.hist,at:q.at};tabs(q);store('path'+q.i,path);bars(q);build(q,focus??(norm(parent(from)||'')===norm(path)?baseOf(from):undefined));q.anchor=q.cur;call('watch',q.i,path).catch(()=>{});return true;
+ if(q.tabs[q.tab]===tab)q.tabs[q.tab]={path,hist:q.hist,at:q.at};tabs(q);store('path'+q.i,path);q.typing=false;bars(q);build(q,focus??(norm(parent(from)||'')===norm(path)?baseOf(from):undefined));q.anchor=q.cur;call('watch',q.i,path).catch(()=>{});return true;
 }
 /* ───── karty: kilka folderów w jednym panelu ───── */
 function tabs(q){
@@ -132,7 +133,7 @@ const empty=safe(async move=>{const dst=cur().path;box=await alive(box);const sr
 drawer.ondragover=e=>{if(!drag&&![...e.dataTransfer.types].includes('Files'))return;e.preventDefault();e.dataTransfer.dropEffect='copy';drawer.classList.add('over');};drawer.ondragleave=()=>drawer.classList.remove('over');
 drawer.ondrop=e=>{e.preventDefault();drawer.classList.remove('over');const l=drag?drag.paths:[...e.dataTransfer.files].map(f=>window.fm.pathOf(f)).filter(Boolean);drag=null;collect(l);};
 
-async function reload(q,name){try{q.items=await call('list',q.path);}catch{for(let x=parent(q.path);x;x=parent(x))if(await call('exists',x).catch(()=>false))return go(q,x);return go(q,env.desktop);}build(q,name);}
+async function reload(q,name){const at=q.path;try{const l=await call('list',at);if(q.path!==at)return;/* w międzyczasie otwarto inny folder */q.items=l;}catch{if(q.path!==at)return;for(let x=parent(q.path);x;x=parent(x))if(await call('exists',x).catch(()=>false))return go(q,x);return go(q,env.desktop);}build(q,name);}
 const both=async name=>{await reload(cur(),name);await reload(other());};
 const back=(q,d)=>{const n=q.at+d;if(n<0||n>=q.hist.length)return;q.at=n;return go(q,q.hist[n],{hist:false});};
 const upDir=q=>{const u=parent(q.path);if(u)return go(q,u);};
@@ -308,5 +309,5 @@ activate(0);P[0].list.focus();{const s=await call('start').catch(()=>null);if(s)
 /* aktualizacja otwartego programu (praca.js): karty, foldery i półka są już zapamiętane; false = trwa operacja albo jest otwarte okienko z polem do wypełnienia */
 window.pakerZapiszPrace=()=>working||dlg.open&&dlg.querySelector('input,textarea')?false:{act};
 window.pakerWroc=async k=>{for(let i=0;i<100&&!P[1].path;i++)await new Promise(r=>setTimeout(r,100));activate(k.act===1?1:0);P[act].list.focus();};
-window.fmTest={P,X,go,call,box:()=>box,collect,empty,openTab};
+window.fmTest={P,X,go,bars,call,box:()=>box,collect,empty,openTab};
 })();
