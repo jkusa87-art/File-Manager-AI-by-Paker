@@ -7,7 +7,7 @@ if (!process.versions.electron) {
   const step = (n) => new Promise((ok) => { spawn(electron, ['--no-sandbox', __filename, n], { stdio: 'inherit', env: { ...process.env, PROBA: tmp, PAKER_WZNOWIENIE: path.join(tmp, 'prosby') } }).on('exit', ok); });
   (async () => { for (const n of ['praca', 'powrot']) { assert.equal(await step(n), 0, 'krok: ' + n); console.log('✓', n); } fs.rmSync(tmp, { recursive: true, force: true }); })().catch((e) => { console.error(e.message); process.exit(1); });
 } else {
-  const { app, BrowserWindow } = require('electron'), tmp = process.env.PROBA, step = process.argv.at(-1), sleep = (n) => new Promise((r) => setTimeout(r, n));
+  const { app, BrowserWindow, ipcMain } = require('electron'), tmp = process.env.PROBA, step = process.argv.at(-1), sleep = (n) => new Promise((r) => setTimeout(r, n));
   const asks = process.env.PAKER_WZNOWIENIE, data = path.join(tmp, 'dane'), id = path.basename(process.execPath).replace(/\.exe$/i, '');
   app.setPath('userData', data); app.setPath('desktop', path.join(tmp, 'pulpit')); process.argv.splice(1, process.argv.length, desk);
   setTimeout(() => { console.error('za długo'); app.exit(9); }, 180000);
@@ -16,6 +16,8 @@ if (!process.versions.electron) {
   const ask = () => { const f = path.join(asks, id + '-' + Date.now() + '.zamknij'); fs.writeFileSync(f, ''); return f; }; // po zgodzie program sam kończy się kodem 0
   const quit = async () => { for (;;) { ask(); await sleep(20000); } }; // świeżo otwarty program może jeszcze czytać dane i raz odmówić
   const refuses = async (what) => { const f = ask(); await wait(() => !fs.existsSync(f), what); await sleep(400); }; // skasowana prośba = odmowa, program działa dalej
+  // wolny komputer: strona jest już wczytana, a program dopiero czyta dyski; zapamiętany panel nie może wtedy przepaść
+  const handle = ipcMain.handle.bind(ipcMain); ipcMain.handle = (c, f) => handle(c, async (...a) => { if (step === 'powrot' && a[1] === 'places') await sleep(2500); return f(...a); });
   require(path.join(desk, 'desktop/main.cjs'));
   app.whenReady().then(async () => {
     await wait(() => fs.existsSync(path.join(asks, id + '.gotowy')), 'gotowy');

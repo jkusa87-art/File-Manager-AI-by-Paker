@@ -1,7 +1,7 @@
-## Menedżer plików by Paker 0.17.7
+## Menedżer plików by Paker 0.17.8
 
-- **Android:** gdy telefonowi brakuje pamięci, program nie zamyka się już sam. Okno wczytuje się na nowo, a gdy program był w tle, po powrocie do niego. Trwające kopiowanie nie jest przerywane.
+- **Windows i Linux:** po aktualizacji otwartego programu wraca ten sam aktywny panel także na wolnym komputerze. Wcześniej program potrafił o nim zapomnieć, gdy dłużej czytał dyski.
 
 ---
 
-- **Android:** when the phone runs out of memory, the app no longer closes by itself. Its window reloads, or reloads when you come back if the app was in the background. A copy in progress is not interrupted.
+- **Windows and Linux:** after updating while the program is open, the same active pane comes back on slow computers too. Previously it could be forgotten when reading the drives took longer.
