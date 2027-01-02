@@ -1,11 +1,7 @@
-## Menedżer plików by Paker 0.17.5
+## Menedżer plików by Paker 0.17.6
 
-- Podłączenie pendrive’a w trakcie wpisywania ścieżki nie zamyka już pola.
-- Kopiuj i Wytnij pewniej trafiają do schowka Windows na starszych, wolnych komputerach.
-- Lista plików nie pokazuje już przez chwilę zawartości poprzedniego folderu, gdy ten zmienił się w chwili przejścia do innego.
+- **Nowe, mniejsze menu ustawień:** koło zębate w prawym górnym rogu otwiera krótką listę, taką samą we wszystkich programach Paker. Jednym przyciskiem zmienisz wygląd: automatyczny, jasny albo ciemny. Język jest domyślnie taki jak w systemie, a lista rozwija się po kliknięciu. W tym samym miejscu są ustawienia programu i instrukcja „Jak to działa”.
 
-**English**
+---
 
-- Plugging in a USB drive while you type a path no longer closes the path field.
-- Copy and Cut now reach the Windows clipboard more reliably on older, slow computers.
-- The file list no longer briefly shows the previous folder when it changed just as you moved to another one.
+- **New, smaller settings menu:** the gear in the top right corner opens a short list, the same in every Paker program. One button changes the look: automatic, light or dark. The language follows your system by default, and the list opens when you click it. The program's own settings and the “How it works” guide are in the same place.
