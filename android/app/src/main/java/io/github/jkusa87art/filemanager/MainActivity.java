@@ -14,6 +14,10 @@ import java.io.*;
 
 public class MainActivity extends Activity {
  private WebView web;
+ private android.widget.FrameLayout frame;
+ private volatile int era; // które to już okno: odpowiedzi dla poprzedniego przepadają
+ private boolean gone,shown;
+ private static long goneAt=-60000;
  private Files files;
  private Cloud cloud;
  // osobny wątek dla długich operacji, żeby podczas kopiowania dało się dalej przeglądać foldery
@@ -21,9 +25,8 @@ public class MainActivity extends Activity {
  private static final String HOME="file:///android_asset/index.html";
  @Override public void onCreate(Bundle b){
   super.onCreate(b);files=new Files(getApplicationContext());cloud=new Cloud(getApplicationContext(),files);
-  web=new WebView(this);
   // Android 15 rysuje pod paskami systemowymi: treść odsuwamy od paska stanu, wcięcia i klawiatury.
-  android.widget.FrameLayout frame=new android.widget.FrameLayout(this);frame.addView(web);
+  frame=new android.widget.FrameLayout(this);
   boolean night=(getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES;
   frame.setBackgroundColor(night?0xFF19232F:0xFFFFFFFF);
   frame.setOnApplyWindowInsetsListener((v,insets)->{
@@ -35,9 +38,21 @@ public class MainActivity extends Activity {
   });
   setContentView(frame);
   if(!night&&android.os.Build.VERSION.SDK_INT>=30&&getWindow().getInsetsController()!=null){int light=android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;getWindow().getInsetsController().setSystemBarsAppearance(light,light);}
+  page();
+  if(android.os.Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::back);
+ }
+ /** Strona programu; po braku pamięci wczytywana od nowa w tym samym oknie, więc kopiowanie trwa dalej. */
+ private void page(){
+  web=new WebView(this);frame.addView(web);
   WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setAllowFileAccessFromFileURLs(false);s.setAllowUniversalAccessFromFileURLs(false);s.setBlockNetworkLoads(true);
   web.setWebChromeClient(new WebChromeClient());
   web.setWebViewClient(new WebViewClient(){
+   /* Gdy systemowi zabraknie pamięci, zamyka proces strony. Bez tej obsługi Android zamykał wtedy cały program, razem z trwającym kopiowaniem. */
+   @Override public boolean onRenderProcessGone(WebView w,RenderProcessGoneDetail d){
+    android.util.Log.w("PakerFiles","WebView renderer gone, crash="+d.didCrash());
+    if(w!=web)return true;
+    gone=true;era++;frame.removeView(w);if(shown)frame.post(MainActivity.this::revive);return true;
+   }
    @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){if(r.hasGesture())new Links().openUrl(r.getUrl().toString());return true;}
    @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){
     String u=r.getUrl().toString();
@@ -46,8 +61,15 @@ public class MainActivity extends Activity {
    }
   });
   web.addJavascriptInterface(new Bridge(),"AndroidFiles");web.addJavascriptInterface(new Links(),"PakerAndroid");web.loadUrl(HOME);
-  if(android.os.Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::back);
  }
+ private void revive(){
+  if(!gone||isFinishing()||isDestroyed())return;
+  gone=false;long now=android.os.SystemClock.elapsedRealtime();boolean again=now-goneAt<10000;goneAt=now;
+  if(again){finish();return;} // pada raz za razem: nie kręcimy się w kółko
+  web.destroy();page();
+ }
+ @Override protected void onStart(){super.onStart();shown=true;if(gone)frame.post(this::revive);}
+ @Override protected void onStop(){shown=false;super.onStop();}
  /** Strona Paker i uwagi otwierają się w przeglądarce; okno programu nie łączy się z internetem, a z chmurą rozmawia tylko Dav.java. */
  private class Links{
   @JavascriptInterface public String version(){try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception e){return "";}}
@@ -62,8 +84,8 @@ public class MainActivity extends Activity {
    runOnUiThread(()->{try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(android.content.ActivityNotFoundException e){/* brak przeglądarki */}});
   }
  }
- private void js(String call){runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())web.evaluateJavascript(call,null);});}
- private void reply(String id,boolean ok,Object value){js("window.fileReply("+JSONObject.quote(id)+","+ok+","+(value instanceof String?JSONObject.quote((String)value):String.valueOf(JSONObject.wrap(value)))+")");}
+ private void js(String call){runOnUiThread(()->{if(!gone&&!isFinishing()&&!isDestroyed())web.evaluateJavascript(call,null);});}
+ private void reply(int from,String id,boolean ok,Object value){if(from==era)js("window.fileReply("+JSONObject.quote(id)+","+ok+","+(value instanceof String?JSONObject.quote((String)value):String.valueOf(JSONObject.wrap(value)))+")");}
  private void back(){web.evaluateJavascript("window.pakerBack()",r->{if(!"true".equals(r))finish();});}
  @Override public void onBackPressed(){back();}
  /** Pilot telewizora: Menu otwiera menu zaznaczonego pliku. */
@@ -100,12 +122,13 @@ public class MainActivity extends Activity {
  }
 
  private class Bridge {
+  private final int my=era;
   @JavascriptInterface public String version(){try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception e){return "";}}
   @JavascriptInterface public boolean granted(){return MainActivity.this.granted();}
   @JavascriptInterface public void access(){runOnUiThread(MainActivity.this::askAccess);}
   /** Kolor pasków systemu idzie za trybem jasny / ciemny wybranym w programie. */
   @JavascriptInterface public void theme(boolean dark){runOnUiThread(()->{
-   ((View)web.getParent()).setBackgroundColor(dark?0xFF19232F:0xFFFFFFFF);
+   frame.setBackgroundColor(dark?0xFF19232F:0xFFFFFFFF);
    if(android.os.Build.VERSION.SDK_INT>=30&&getWindow().getInsetsController()!=null){int m=android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;getWindow().getInsetsController().setSystemBarsAppearance(dark?0:m,m);}
   });}
   @JavascriptInterface public void stop(){files.stop=true;}
@@ -114,7 +137,7 @@ public class MainActivity extends Activity {
    boolean slow=method.matches("transfer|zip|unzip|search|remove|restore|erase|fetch");
    (slow?work:quick).submit(()->{try{
     if(!MainActivity.this.granted())throw new Files.Fail("access");
-    JSONArray a=new JSONArray(args);Object r;Files.Tell tell=(n,d,t)->js("window.fileStep("+JSONObject.quote(n)+","+d+","+t+")");
+    JSONArray a=new JSONArray(args);Object r;Files.Tell tell=(n,d,t)->{if(my==era)js("window.fileStep("+JSONObject.quote(n)+","+d+","+t+")");};
     JSONArray first=a.optJSONArray(0);boolean cl=Cloud.is(first!=null?first.optString(0):a.optString(0)); // ścieżka w chmurze
     switch(method){
      case "places": {JSONArray p=files.places();cloud.places(p);r=p;break;}
@@ -138,10 +161,10 @@ public class MainActivity extends Activity {
      case "share": share(a.getJSONArray(0));r=true;break;
      default: throw new Files.Fail("path");
     }
-    reply(id,true,r);
-   }catch(Files.Fail|Dav.Fail e){reply(id,false,e.getMessage());}
-   catch(android.content.ActivityNotFoundException e){reply(id,false,"noapp");}
-   catch(Exception|OutOfMemoryError e){android.util.Log.w("PakerFiles",method,e);reply(id,false,String.valueOf(e.getMessage()).contains("ENOSPC")?"space":"error");}});
+    reply(my,id,true,r);
+   }catch(Files.Fail|Dav.Fail e){reply(my,id,false,e.getMessage());}
+   catch(android.content.ActivityNotFoundException e){reply(my,id,false,"noapp");}
+   catch(Exception|OutOfMemoryError e){android.util.Log.w("PakerFiles",method,e);reply(my,id,false,String.valueOf(e.getMessage()).contains("ENOSPC")?"space":"error");}});
   }
  }
  @Override protected void onDestroy(){files.stop=true;work.shutdown();quick.shutdownNow();web.removeJavascriptInterface("AndroidFiles");web.destroy();super.onDestroy();}

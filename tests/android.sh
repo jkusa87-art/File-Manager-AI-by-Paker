@@ -26,4 +26,5 @@ adb shell am instrument -w "$app.test/$app.PhoneTest" | tee "$RUNNER_TEMP/phone.
 grep -F 'PHONE_TEST_PASS' "$RUNNER_TEMP/phone.log"
 adb shell am start -W -n "$app/.MainActivity"; sleep 6; shot start
 adb shell wm user-rotation lock 1 || true; sleep 4; shot bokiem
+bash tests/silnik.sh "$app" "$app.MainActivity"
 echo 'PASS: Android'
